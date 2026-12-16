@@ -7,6 +7,7 @@ Topologi: dbserver (MariaDB), webserver (Apache + PHP), nagios_container (Nagios
 | NIM      | Nama                | Tugas                    |
 | -------- | ------------------- | ------------------------ |
 | 25523130 | Sulthan Arya Kusuma | webserver (Apache + PHP) |
+| 25523161 | Haykal Ahmadi Akbar | Konfigurasi Repositori & Nagios |
 
 ## Cara Menjalankan
 

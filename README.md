@@ -4,10 +4,12 @@ Topologi: dbserver (MariaDB), webserver (Apache + PHP), nagios_container (Nagios
 
 ## Anggota Kelompok
 
-| NIM      | Nama                | Tugas                    |
-| -------- | ------------------- | ------------------------ |
-| 25523130 | Sulthan Arya Kusuma | webserver (Apache + PHP) |
-| 25523161 | Haykal Ahmadi Akbar | Konfigurasi Repositori & Nagios |
+| NIM      | Nama                   | Tugas                                                                     |
+| -------- | ---------------------- | ------------------------------------------------------------------------- |
+| 25523130 | Sulthan Arya Kusuma    | Konfigurasi Webserver (Apache + PHP) & Integrasi Database                 |
+| 25523161 | Haykal Ahmadi Akbar    | Konfigurasi Repositori GitHub & Monitoring (Nagios Core)                  |
+| 25523099 | Ramadani Zein Abdullah | Konfigurasi Database Server (MariaDB) & Environment (`.env`)              |
+| 25523263 | Annas Pascal Handoko   | Konfigurasi Jaringan Docker, Pengujian Layanan & Dokumentasi              |
 
 ## Cara Menjalankan
 
@@ -15,7 +17,6 @@ Topologi: dbserver (MariaDB), webserver (Apache + PHP), nagios_container (Nagios
 
    ```bash
    docker network create wisanggeni_jaringan
-
    ```
 
 2. **Menyalin file konfigurasi environment:**

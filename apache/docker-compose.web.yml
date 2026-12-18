@@ -11,7 +11,7 @@
       DB_HOST: dbserver
       DB_NAME: appdb
       DB_USER: appuser
-      DB_PASSWORD: secret123
+      DB_PASSWORD: ${MARIADB_PASSWORD}
     networks:
       - wisanggeni_jaringan
 

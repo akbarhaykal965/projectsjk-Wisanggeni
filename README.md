@@ -9,7 +9,7 @@ Topologi: dbserver (MariaDB), webserver (Apache + PHP), nagios_container (Nagios
 | 25523130 | Sulthan Arya Kusuma    | Konfigurasi Webserver (Apache + PHP) & Integrasi Database                 |
 | 25523161 | Haykal Ahmadi Akbar    | Konfigurasi Repositori GitHub & Monitoring (Nagios Core)                  |
 | 25523099 | Ramadani Zein Abdullah | Konfigurasi Database Server (MariaDB) & Environment (`.env`)              |
-| 25523263 | Annas Pascal Handoko   | Konfigurasi Jaringan Docker, Pengujian Layanan & Dokumentasi              |
+| 25523263 | Annas Pascal Handoko | Konfigurasi Network Docker, Pengujian Koneksi Layanan, dan Dokumentasi Proyek |
 
 ## Cara Menjalankan
 

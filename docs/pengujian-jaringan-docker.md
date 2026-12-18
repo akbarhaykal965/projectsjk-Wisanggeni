@@ -1,4 +1,4 @@
-# Dokumentasi Konfigurasi Jaringan Docker dan Pengujian Layanan
+﻿# Dokumentasi Konfigurasi Jaringan Docker dan Pengujian Layanan
 
 ## 1. Tujuan
 
@@ -91,9 +91,23 @@ Kesimpulan: Konfigurasi Nagios berhasil melewati pemeriksaan validasi tanpa warn
 
 ### 6.1 Pemeriksaan NRPE
 
-Pengujian koneksi NRPE ke dbserver menghasilkan Connection refused pada port 5666.
+Pada awal pengujian, koneksi NRPE ke dbserver menghasilkan Connection refused karena layanan NRPE belum berjalan.
 
-Pemeriksaan proses container MariaDB menunjukkan hanya proses mariadbd yang berjalan. Dengan demikian, layanan NRPE belum tersedia pada container database.
+Perbaikan yang dilakukan:
+- Menginstal paket nagios-nrpe-server dan nagios-plugins pada container dbserver.
+- Menjalankan layanan nagios-nrpe-server.
+- Mengatur allowed_hosts agar menerima koneksi dari Nagios.
+- Memastikan NRPE mendengarkan pada port 5666.
+
+Pengujian dari container Nagios:
+
+`docker exec nagios_container /opt/nagios/libexec/check_nrpe -H dbserver`
+
+Hasil:
+
+`NRPE v4.1.0`
+
+Kesimpulan: Nagios berhasil terhubung ke layanan NRPE pada dbserver.
 
 ### 6.2 Perbedaan Nama Network
 
@@ -111,6 +125,7 @@ Nama variabel perlu diselaraskan agar konfigurasi environment dapat digunakan se
 
 Berdasarkan pengujian yang telah dilakukan, ketiga container berhasil terhubung ke network Docker yang sama. Pengujian koneksi Nagios ke Apache, Nagios ke MariaDB, serta pemeriksaan koneksi database melalui Apache berhasil dilakukan.
 
-Validasi konfigurasi Nagios juga menunjukkan nol warning dan nol error. Namun, pemeriksaan NRPE belum berhasil karena layanan NRPE belum berjalan pada container MariaDB.
+Validasi konfigurasi Nagios juga menunjukkan nol warning dan nol error. Pemeriksaan NRPE juga berhasil setelah layanan NRPE dijalankan pada container MariaDB dan koneksi dari Nagios berhasil diuji.
 
 Dokumentasi ini dibuat sebagai catatan konfigurasi jaringan, hasil pengujian layanan, dan evaluasi kendala pada proyek ThriftHub.
+

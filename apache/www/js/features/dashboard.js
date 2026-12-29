@@ -47,12 +47,12 @@
 
     // Default pick & greeting
     const greetingLine = totalPending > 0 && lowStockItems.length > 0
-      ? `Halo ${esc(activeUser ? activeUser.nama : 'Bos')}! Ada <strong>${totalPending} pesanan pending</strong> dan <strong>${lowStockItems.length} produk stok menipis</strong> (&le; 1 unit). Mau cek yang mana dulu?`
+      ? `Yo ${esc(activeUser ? activeUser.nama : 'Bro')}! Ada <strong>${totalPending} orderan pending</strong> sama <strong>${lowStockItems.length} item stok tipis</strong> nih. Mau gw bantuin cek yang mana dulu?`
       : totalPending > 0
-        ? `Halo ${esc(activeUser ? activeUser.nama : 'Bos')}! Ada <strong>${totalPending} pesanan</strong> masih menunggu pembayaran. Mau langsung dicek?`
+        ? `Yo ${esc(activeUser ? activeUser.nama : 'Bro')}! Ada <strong>${totalPending} orderan</strong> belum kelar bayar nih. Gas kita cek sat-set!`
         : lowStockItems.length > 0
-          ? `Halo ${esc(activeUser ? activeUser.nama : 'Bos')}! Pesanan beres, tapi ada <strong>${lowStockItems.length} produk stok menipis</strong> (&le; 1 unit) siap direstock!`
-          : `Halo ${esc(activeUser ? activeUser.nama : 'Bos')}! Semua pesanan beres. Saat ini ada <strong>${produkTersedia} produk</strong> (${totalUnitStok} unit) siap jual.`;
+          ? `Yo ${esc(activeUser ? activeUser.nama : 'Bro')}! Orderan aman jaya, tapi ada <strong>${lowStockItems.length} barang stok sekarat</strong> (&le; 1 unit). Gas restock!`
+          : `Yo ${esc(activeUser ? activeUser.nama : 'Bro')}! Semua beres, no drama! Lagi ada <strong>${produkTersedia} item</strong> (${totalUnitStok} unit) siap disikat.`;
 
     const mascotSvg = global.ThriftHubMascot && typeof global.ThriftHubMascot.createMascotSvg === 'function'
       ? global.ThriftHubMascot.createMascotSvg('dash-size')
@@ -96,9 +96,17 @@
     container.innerHTML = `
       <!-- Interactive Bimo Mascot Command Hub -->
       <section class="bimo-hub" id="bimoHub">
-        <div class="bimo-stage" id="bimoStage" title="Gerakkan kursor atau klik Bimo!">
+        <div class="bimo-stage" id="bimoStage" title="Gerakkan kursor atau klik Bimo untuk ganti ekspresi!">
           <div class="bimo-stage-glow"></div>
           <div id="bimoDashAvatar" class="bimo-dash-avatar">${mascotSvg}</div>
+          <div class="bimo-mood-bar" id="bimoMoodBar" aria-label="Pilih ekspresi Bimo">
+            <button type="button" class="bimo-mood-btn active" data-bimo-mood="chill" title="Chill">😎</button>
+            <button type="button" class="bimo-mood-btn" data-bimo-mood="happy" title="Happy">😄</button>
+            <button type="button" class="bimo-mood-btn" data-bimo-mood="hyped" title="Hyped">🤩</button>
+            <button type="button" class="bimo-mood-btn" data-bimo-mood="smug" title="Smug">😏</button>
+            <button type="button" class="bimo-mood-btn" data-bimo-mood="alert" title="Alert">😲</button>
+            <button type="button" class="bimo-mood-btn" id="bimoMuteBtn" title="Nyalakan / matikan suara Bimo">${global.ThriftHubMascot && global.ThriftHubMascot.isMuted && global.ThriftHubMascot.isMuted() ? '🔇' : '🔊'}</button>
+          </div>
           <span class="bimo-stage-hint">KLIK BIMO &bull; LIVE</span>
         </div>
 
@@ -250,16 +258,54 @@
     const speech = document.getElementById('bimoSpeech');
     const dynSlot = document.getElementById('bimoDynamicCard');
 
-    const bounceBimo = () => {
+    const bounceBimo = (mood, voiceText) => {
+      let chosenMood = mood;
       if (global.ThriftHubMascot) {
-        global.ThriftHubMascot.playAwSound();
-        global.ThriftHubMascot.showPopTag(stage, 'AW!');
+        if (typeof global.ThriftHubMascot.triggerReaction === 'function') {
+          chosenMood = global.ThriftHubMascot.triggerReaction(avatar || stage, mood, voiceText);
+        } else {
+          global.ThriftHubMascot.playAwSound();
+          global.ThriftHubMascot.showPopTag(stage, 'AW!');
+        }
       }
+      container.querySelectorAll('[data-bimo-mood]').forEach((mb) => {
+        mb.classList.toggle('active', mb.dataset.bimoMood === chosenMood);
+      });
       if (!avatar) return;
       avatar.classList.remove('bimo-bounce');
       void avatar.offsetWidth;
       avatar.classList.add('bimo-bounce');
     };
+
+    // Quick mood picker buttons (clicking emoji doesn't bubble to stage click)
+    container.querySelectorAll('[data-bimo-mood]').forEach((mb) => {
+      mb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = mb.dataset.bimoMood;
+        const moodLines = {
+          chill: 'Kalem bro, outfit skena tetep on point no debat.',
+          happy: 'Aww mantap jiwa! Mood lagi gacor banget buat jaga toko nih.',
+          hyped: 'GASKEUN! Cek rekomendasi acak buat drop paling goks!',
+          smug:  'Siapa sih yang nggak kece parah pake ThriftHub?',
+          alert: totalPending > 0 || lowStockItems.length > 0
+            ? `Waspada bro! Ada <strong>${totalPending} pending</strong> &amp; <strong>${lowStockItems.length} stok sekarat</strong> nih.`
+            : 'Aman terkendali bro, nggak ada yang bikin panik!'
+        };
+        const line = moodLines[m] || 'Yo bro!';
+        speech.innerHTML = line;
+        bounceBimo(m, line);
+      });
+    });
+
+    const muteBtn = document.getElementById('bimoMuteBtn');
+    if (muteBtn && global.ThriftHubMascot && typeof global.ThriftHubMascot.toggleMute === 'function') {
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const muted = global.ThriftHubMascot.toggleMute();
+        muteBtn.textContent = muted ? '🔇' : '🔊';
+        muteBtn.title = muted ? 'Suara Bimo mati (klik untuk nyalakan)' : 'Suara Bimo aktif (klik untuk mute)';
+      });
+    }
 
     // Subtle cursor-follow tilt so Bimo feels alive!
     if (stage && avatar) {
@@ -273,14 +319,15 @@
         avatar.style.transform = '';
       });
       stage.addEventListener('click', () => {
-        bounceBimo();
         const lines = [
-          `Semangat terus, <strong>${esc(activeUser ? activeUser.nama : 'Tim')}</strong>! Ada <strong>${produkTersedia} barang</strong> siap gas hari ini.`,
-          `Total penjualan lunas sekarang <strong>${formatRp(totalOmzetLunas)}</strong>. Mantap banget!`,
-          `Coba klik tombol <strong>Rekomendasi Acak</strong> di bawah biar Bimo pilihin piece kece.`,
-          `Kalau ada barang yang belum laku, mampir ke <strong>Stok &amp; Produk</strong> buat kasih diskon.`
+          `Gaskeun terus, <strong>${esc(activeUser ? activeUser.nama : 'Bro')}</strong>! Ada <strong>${produkTersedia} barang</strong> siap diangkut hari ini.`,
+          `Omzet lunas udah tembus <strong>${formatRp(totalOmzetLunas)}</strong> nih. Goks parah!`,
+          `Cobain tombol <strong>Rekomendasi Acak</strong> deh, biar gw pilihin piece paling skena.`,
+          `Kalo ada barang nganggur belum laku, mampir ke <strong>Stok &amp; Produk</strong> buat kasih diskon sat-set.`
         ];
-        speech.innerHTML = lines[Math.floor(Math.random() * lines.length)];
+        const picked = lines[Math.floor(Math.random() * lines.length)];
+        speech.innerHTML = picked;
+        bounceBimo(undefined, picked);
       });
     }
 
@@ -288,14 +335,19 @@
       container.querySelectorAll('[data-bimo-act]').forEach((b) => {
         b.classList.toggle('active', b.dataset.bimoAct === act);
       });
-      bounceBimo();
+      const actionMood = act === 'orders' ? (totalPending > 0 ? 'alert' : 'happy')
+        : act === 'stock' ? (lowStockItems.length > 0 ? 'alert' : 'chill')
+        : act === 'pick' ? 'hyped'
+        : act === 'mitra' ? 'smug'
+        : undefined;
       dynSlot.innerHTML = '';
 
       if (act === 'orders') {
         const pendingList = q5Rows.filter((t) => t.status_pembayaran === 'PENDING').slice(0, 2);
         speech.innerHTML = totalPending > 0
-          ? `Saat ini ada <strong>${totalPending} pesanan PENDING</strong>. Total lunas: <strong>${totalLunas} transaksi</strong> (${formatRp(totalOmzetLunas)}).`
-          : `Mantap! Nggak ada pesanan pending. Semua <strong>${totalLunas} transaksi</strong> sudah beres!`;
+          ? `Lagi ada <strong>${totalPending} orderan PENDING</strong> nih bro. Total lunas: <strong>${totalLunas} transaksi</strong> (${formatRp(totalOmzetLunas)}).`
+          : `Gacor! Nggak ada orderan pending. Semua <strong>${totalLunas} transaksi</strong> udah kelar!`;
+        bounceBimo(actionMood, speech.textContent);
         if (pendingList.length) {
           dynSlot.innerHTML = `
             <div class="bimo-mini-list">
@@ -316,8 +368,9 @@
         }
       } else if (act === 'stock') {
         speech.innerHTML = lowStockItems.length > 0
-          ? `Hati-hati! Ada <strong>${lowStockItems.length} produk</strong> sisa stok &le; 1 unit. Yuk pertimbangkan restock!`
-          : `Aman semua! Total <strong>${totalUnitStok} unit</strong> tersebar rapi di ${db.lokasi_gudang.length} cabang.`;
+          ? `Eh hati-hati bro! Ada <strong>${lowStockItems.length} item</strong> sisa stok &le; 1 unit. Gas restock sebelum kehabisan!`
+          : `Aman jaya bro! Total <strong>${totalUnitStok} unit</strong> rapih di ${db.lokasi_gudang.length} cabang.`;
+        bounceBimo(actionMood, speech.textContent);
         if (lowStockItems.length) {
           dynSlot.innerHTML = `
             <div class="bimo-mini-list">
@@ -338,12 +391,14 @@
       } else if (act === 'pick') {
         const pool = produkTersediaList.length ? produkTersediaList : db.produk;
         if (!pool.length) {
-          speech.innerHTML = 'Belum ada produk di katalog.';
+          speech.innerHTML = 'Katalog masih kosong nih bro.';
+          bounceBimo('alert', speech.textContent);
           return;
         }
         const pick = pool[Math.floor(Math.random() * pool.length)];
         const stokList = Store.getStokListProduk(pick.produk_id).filter((s) => s.jumlah_stok > 0);
-        speech.innerHTML = `Pilihan Bimo buat hari ini: <strong>${esc(pick.nama_produk)}</strong> (${formatRp(pick.harga_jual)}). Kece parah!`;
+        speech.innerHTML = `Rekomendasi goks dari gw: <strong>${esc(pick.nama_produk)}</strong> (${formatRp(pick.harga_jual)}). Auto ganteng parah!`;
+        bounceBimo(actionMood, speech.textContent);
         dynSlot.innerHTML = `
           <div class="bimo-pick-card">
             <img src="${UI.getProductImageUrl(pick.kode_qr)}" alt="${esc(pick.nama_produk)}" class="mini-thumb" style="width:54px;height:54px" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
@@ -363,8 +418,9 @@
         }
       } else if (act === 'mitra') {
         speech.innerHTML = q3Rows.length > 0
-          ? `Ada <strong>${q3Rows.length} mitra</strong> siap dicairkan (total belum cair: <strong>${formatRp(belumCairTotal)}</strong>).`
-          : `Semua aman! Belum ada tunggakan pencairan mitra di atas Rp100.000.`;
+          ? `Ada <strong>${q3Rows.length} mitra</strong> udah siap dicairin bro (total belum cair: <strong>${formatRp(belumCairTotal)}</strong>).`
+          : `Santai bro, belum ada tunggakan pencairan mitra di atas Rp100.000.`;
+        bounceBimo(actionMood, speech.textContent);
         dynSlot.innerHTML = `
           <button type="button" class="btn btn-outline btn-sm" id="bimoGoMitraBtn">Buka Mitra &amp; Bagi Hasil &rarr;</button>`;
         document.getElementById('bimoGoMitraBtn').addEventListener('click', () => {
@@ -373,12 +429,13 @@
         });
       } else {
         const quips = [
-          'Gas terus! Jangan lupa minum air putih sambil jaga toko.',
-          'Tips skena: padukan jaket denim vintage dengan cargo olive.',
-          'Semua perubahan stok dan pembayaran langsung tersimpan real-time.',
+          'Gas terus bro! Jangan lupa ngopi atau minum biar tetep fokus.',
+          'Tips skena hari ini: hoodie washed + cargo olive + belt kulit = fix goks.',
+          'Tenang bro, tiap transaksi sama stok udah auto kesimpen real-time.',
           'Klik logo <strong>TH THRIFTHUB</strong> kapan aja buat balik ke etalase!'
         ];
         speech.innerHTML = quips[Math.floor(Math.random() * quips.length)];
+        bounceBimo(actionMood, speech.textContent);
       }
     }
 

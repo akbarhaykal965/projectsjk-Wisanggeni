@@ -260,8 +260,8 @@
       ? global.ThriftHubMascot.createMascotSvg('strip-size')
       : '';
     const defaultNews = newestItems.length
-      ? `AW! Drop terbaru masuk: <strong>${esc(newestItems[0].nama_produk)}</strong> (${formatRp(newestItems[0].harga_jual)}) &amp; total <strong>${readyCount} produk</strong> siap checkout!`
-      : `AW! Ada <strong>${readyCount} produk</strong> siap checkout hari ini!`;
+      ? `Yo bro! Drop baru mendarat nih: <strong>${esc(newestItems[0].nama_produk)}</strong> (${formatRp(newestItems[0].harga_jual)}) &amp; total <strong>${readyCount} item</strong> siap lo sikat!`
+      : `Yo bro! Lagi ada <strong>${readyCount} item</strong> kece siap checkout hari ini!`;
 
     const hotspotsHtml = (slide.hotspots || []).map((hs) => {
       const prod = db.produk.find((p) => p.kode_qr === hs.qr);
@@ -320,9 +320,9 @@
       <!-- Interactive Bimo News Strip (langsung tampil di halaman utama!) -->
       <section class="ut-bimo-section">
         <div class="ut-bimo-strip" id="homeBimoStrip">
-          <button type="button" class="ut-bimo-avatar" id="homeBimoBtn" title="Pencet Bimo! (Ada suara AW!)">
+          <button type="button" class="ut-bimo-avatar" id="homeBimoBtn" title="Tap Bimo buat denger celoteh gaulnya!">
             ${bimoSvg}
-            <span class="ut-bimo-tap">TAP &bull; AW!</span>
+            <span class="ut-bimo-tap">TAP &bull; YO!</span>
           </button>
 
           <div class="ut-bimo-content">
@@ -525,10 +525,14 @@
     const bimoExtra = document.getElementById('homeBimoExtra');
     const bimoStrip = document.getElementById('homeBimoStrip');
 
-    const triggerAwBounce = () => {
+    const triggerAwBounce = (mood, voiceText) => {
       if (global.ThriftHubMascot) {
-        global.ThriftHubMascot.playAwSound();
-        global.ThriftHubMascot.showPopTag(bimoBtn, 'AW!');
+        if (typeof global.ThriftHubMascot.triggerReaction === 'function') {
+          global.ThriftHubMascot.triggerReaction(bimoBtn, mood, voiceText);
+        } else {
+          global.ThriftHubMascot.playAwSound(mood);
+          global.ThriftHubMascot.showPopTag(bimoBtn, 'YO!');
+        }
       }
       if (bimoBtn) {
         bimoBtn.classList.remove('bimo-bounce');
@@ -550,14 +554,15 @@
         if (svg) svg.style.transform = '';
       });
       bimoBtn.addEventListener('click', () => {
-        triggerAwBounce();
         const msgs = [
-          `AW! Ada <strong>${newestItems.length} drop terbaru</strong> masuk minggu ini — cek tombol <strong>Yang Baru</strong>.`,
-          `AW! Koleksi <strong>${shoesCount} sepatu retro</strong> lagi ready nih, sikat sebelum sold out!`,
-          `AW! Hoodie oversized + cargo olive + chunky sneakers = outfit skena fix ganteng.`,
-          `AW! Pelan-pelan pencetnya bro, nanti ku kasih rekomendasi kece.`
+          { mood: 'hyped', html: `Yo bro! Ada <strong>${newestItems.length} drop paling gres</strong> baru masuk — gas cek tombol <strong>Yang Baru</strong>!` },
+          { mood: 'smug',  html: `Koleksi <strong>${shoesCount} sepatu retro</strong> lagi ready nih, sikat sebelum keburu sold out!` },
+          { mood: 'chill', html: `Hoodie oversized + cargo olive + chunky sneakers = auto skena parah, no debat.` },
+          { mood: 'happy', html: `Kalem bro pencetnya haha, nih bentar lagi gw pilihin outfit paling goks.` }
         ];
-        bimoMsg.innerHTML = msgs[Math.floor(Math.random() * msgs.length)];
+        const chosen = msgs[Math.floor(Math.random() * msgs.length)];
+        bimoMsg.innerHTML = chosen.html;
+        triggerAwBounce(chosen.mood, bimoMsg.textContent);
       });
     }
 
@@ -565,12 +570,12 @@
       chip.addEventListener('click', () => {
         container.querySelectorAll('[data-home-bimo]').forEach((c) => c.classList.remove('active'));
         chip.classList.add('active');
-        triggerAwBounce();
         const act = chip.dataset.homeBimo;
         bimoExtra.innerHTML = '';
 
         if (act === 'new') {
-          bimoMsg.innerHTML = `AW! Ini <strong>${newestItems.length} barang paling baru</strong> yang baru masuk katalog:`;
+          bimoMsg.innerHTML = `Nih bro, <strong>${newestItems.length} drop terbaru</strong> yang paling fresh di katalog:`;
+          triggerAwBounce('hyped', bimoMsg.textContent);
           bimoExtra.innerHTML = `
             <div class="ut-bimo-thumbs">
               ${newestItems.map((p) => `
@@ -587,15 +592,17 @@
             el.addEventListener('click', () => Features.openProductDetail(Number(el.dataset.bimoDetail), false));
           });
         } else if (act === 'shoes') {
-          bimoMsg.innerHTML = `AW! Saat ini ada <strong>${shoesCount} sepatu</strong> siap pakai. Mau lihat semua koleksi sepatu?`;
-          bimoExtra.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="bimoGoShoesBtn">Lihat Semua Sepatu &rarr;</button>`;
+          bimoMsg.innerHTML = `Lagi ada <strong>${shoesCount} sepatu kece</strong> siap diajak nongkrong nih. Mau kepoin semua?`;
+          triggerAwBounce('smug', bimoMsg.textContent);
+          bimoExtra.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="bimoGoShoesBtn">Gas Lihat Sepatu &rarr;</button>`;
           document.getElementById('bimoGoShoesBtn').addEventListener('click', () => UI.navigateToCategory('6'));
         } else if (act === 'pick') {
           const avail = db.produk.filter((p) => p.status_produk === 'TERSEDIA' && Store.getTotalStokProduk(p.produk_id) > 0);
           if (!avail.length) return;
           const pick = avail[Math.floor(Math.random() * avail.length)];
           const stokList = Store.getStokListProduk(pick.produk_id).filter((s) => s.jumlah_stok > 0);
-          bimoMsg.innerHTML = `AW! Bimo saranin ambil <strong>${esc(pick.nama_produk)}</strong> (${formatRp(pick.harga_jual)})!`;
+          bimoMsg.innerHTML = `Menurut gw sih sikat <strong>${esc(pick.nama_produk)}</strong> (${formatRp(pick.harga_jual)}) bro, auto keren!`;
+          triggerAwBounce('happy', bimoMsg.textContent);
           bimoExtra.innerHTML = `
             <div class="bimo-pick-card">
               <img src="${UI.getProductImageUrl(pick.kode_qr)}" alt="${esc(pick.nama_produk)}" class="mini-thumb" style="width:48px;height:48px" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
@@ -607,8 +614,9 @@
             </div>`;
           document.getElementById('bimoPickAddBtn').addEventListener('click', () => addToOnlineCart(pick.produk_id, stokList[0].lokasi_id));
         } else if (act === 'pending') {
-          bimoMsg.innerHTML = `AW! Ada <strong>${pendingMine} pesanan</strong> belum dibayar. Klik untuk lanjut bayar pakai QRIS atau Bank!`;
-          bimoExtra.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="bimoGoOrdersBtn">Cek Pesanan Pending &rarr;</button>`;
+          bimoMsg.innerHTML = `Eh bro, masih ada <strong>${pendingMine} orderan pending</strong> nih. Gas selesain lewat QRIS atau Bank!`;
+          triggerAwBounce('alert', bimoMsg.textContent);
+          bimoExtra.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="bimoGoOrdersBtn">Cek Orderan Pending &rarr;</button>`;
           document.getElementById('bimoGoOrdersBtn').addEventListener('click', () => {
             state.activeView = 'pos';
             state.trxFilter.status = 'PENDING';

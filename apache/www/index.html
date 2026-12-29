@@ -11,14 +11,18 @@
     href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css?v=19" />
+  <link rel="stylesheet" href="css/styles.css?v=31" />
 </head>
 <body>
   <!-- Login / Register Gate (Streetwear Photo Hero + Animated Mascot Bimo) -->
   <div id="authGate" class="auth-gate">
     <div class="auth-stage">
       <section class="auth-hero" id="authHero">
-        <div class="auth-hero-bg" id="authHeroBg"></div>
+        <div class="auth-hero-bg-wrap" id="authHeroBgWrap">
+          <div class="auth-hero-bg" id="authHeroBg"></div>
+        </div>
+        <div class="auth-hero-ambient" aria-hidden="true"></div>
+        <div class="auth-hero-particles" id="authHeroParticles" aria-hidden="true"></div>
         <div class="auth-hero-scrim"></div>
         <div class="auth-hero-spotlight" id="authHeroSpotlight"></div>
         <div class="auth-hero-content" id="authHeroContent">
@@ -36,11 +40,17 @@
 
         <div class="auth-hero-bottom">
           <div class="auth-tags">
-            <span class="auth-tag">14+ Curated Pieces</span>
+            <span class="auth-tag">18+ Curated Pieces</span>
             <span class="auth-tag">Shoes &amp; Accessories</span>
             <span class="auth-tag">QRIS &amp; Transfer</span>
           </div>
-          <div id="authHeroMascot" class="auth-mascot-slot" title="Klik Bimo! (AW!)"></div>
+          <div id="authHeroMascot" class="auth-mascot-slot" title="Klik Bimo! (Frikitiw / Gas Bro / Keren Loh)"></div>
+        </div>
+        <div class="auth-hero-ticker" aria-hidden="true">
+          <div class="auth-hero-ticker-track">
+            <span>THRIFTHUB WISANGGENI &bull; CURATED STREETWEAR &bull; VINTAGE OUTERWEAR &bull; RETRO SNEAKERS &bull; SKENA ACCESSORIES &bull; LIVE STOCK &bull; QRIS &amp; TRANSFER &bull; </span>
+            <span>THRIFTHUB WISANGGENI &bull; CURATED STREETWEAR &bull; VINTAGE OUTERWEAR &bull; RETRO SNEAKERS &bull; SKENA ACCESSORIES &bull; LIVE STOCK &bull; QRIS &amp; TRANSFER &bull; </span>
+          </div>
         </div>
       </section>
 
@@ -250,14 +260,15 @@
   <!-- Toast Container -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script defer src="js/bg-motion.js?v=17"></script>
+  <script defer src="js/bg-motion.js?v=29"></script>
+  <script defer src="js/music-player.js?v=30"></script>
   <script defer src="js/store.js?v=22"></script>
   <script defer src="js/qr.js?v=10"></script>
-  <script defer src="js/mascot.js?v=20"></script>
+  <script defer src="js/mascot.js?v=28"></script>
   <script defer src="js/core/ui.js?v=22"></script>
-  <script defer src="js/features/dashboard.js?v=22"></script>
+  <script defer src="js/features/dashboard.js?v=26"></script>
   <script defer src="js/features/checkout.js?v=10"></script>
-  <script defer src="js/features/storefront.js?v=20"></script>
+  <script defer src="js/features/storefront.js?v=26"></script>
   <script defer src="js/features/pos.js?v=22"></script>
   <script defer src="js/features/inventory.js?v=22"></script>
   <script defer src="js/features/mutations.js?v=10"></script>

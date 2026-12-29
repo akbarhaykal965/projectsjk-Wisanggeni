@@ -64,12 +64,33 @@
     document.body.prepend(layer);
   }
 
+  function spawnAuthParticles() {
+    const host = document.getElementById('authHeroParticles');
+    if (!host || host.children.length > 0) return;
+    const count = 18;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i += 1) {
+      const mote = document.createElement('span');
+      mote.className = 'auth-mote';
+      const size = (1.8 + Math.random() * 3.4).toFixed(1);
+      mote.style.left = `${(4 + Math.random() * 92).toFixed(1)}%`;
+      mote.style.bottom = `${(-4 + Math.random() * 35).toFixed(1)}%`;
+      mote.style.width = `${size}px`;
+      mote.style.height = `${size}px`;
+      mote.style.opacity = (0.2 + Math.random() * 0.5).toFixed(2);
+      mote.style.animationDuration = `${(6 + Math.random() * 8).toFixed(1)}s`;
+      mote.style.animationDelay = `${(-Math.random() * 12).toFixed(1)}s`;
+      frag.appendChild(mote);
+    }
+    host.appendChild(frag);
+  }
+
   function bindAuthHeroParallax() {
     const hero = document.getElementById('authHero');
-    const bg = document.getElementById('authHeroBg');
+    const bgWrap = document.getElementById('authHeroBgWrap') || document.getElementById('authHeroBg');
     const content = document.getElementById('authHeroContent');
     const spot = document.getElementById('authHeroSpotlight');
-    if (!hero || !bg || !spot) return;
+    if (!hero || !bgWrap || !spot) return;
 
     hero.addEventListener('mousemove', (e) => {
       const rect = hero.getBoundingClientRect();
@@ -77,13 +98,13 @@
       const py = (e.clientY - rect.top) / rect.height;
       const dx = (px - 0.5) * 2;
       const dy = (py - 0.5) * 2;
-      bg.style.transform = `translate3d(${-dx * 14}px, ${-dy * 10}px, 0) scale(1.08)`;
+      bgWrap.style.transform = `translate3d(${-dx * 16}px, ${-dy * 12}px, 0) scale(1.04)`;
       if (content) content.style.transform = `translate3d(${dx * 6}px, ${dy * 4}px, 0)`;
-      spot.style.background = `radial-gradient(360px circle at ${px * 100}% ${py * 100}%, rgba(230, 178, 130, 0.25), transparent 62%)`;
+      spot.style.background = `radial-gradient(380px circle at ${px * 100}% ${py * 100}%, rgba(235, 182, 134, 0.28), transparent 62%)`;
     });
 
     hero.addEventListener('mouseleave', () => {
-      bg.style.transform = '';
+      bgWrap.style.transform = '';
       if (content) content.style.transform = '';
       spot.style.background = '';
     });
@@ -91,7 +112,8 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     mountAnimatedBg();
+    spawnAuthParticles();
     bindAuthHeroParallax();
   });
-  global.ThriftHubBg = { mountAnimatedBg, bindAuthHeroParallax };
+  global.ThriftHubBg = { mountAnimatedBg, spawnAuthParticles, bindAuthHeroParallax };
 })(window);

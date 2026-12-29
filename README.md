@@ -89,9 +89,8 @@ Seluruh container berkomunikasi pada Docker network **`wisanggeni`** menggunakan
 
 ## Akses Aplikasi & Monitoring dari Host
 
-- **ThriftHub UI (Halaman Utama):** `http://localhost:8080/index.html`
-- **Login PHP Native (Sesi + CSRF):** `http://localhost:8080/auth.php`
-- **CRUD Produk (Baca/Tulis MariaDB via PDO):** `http://localhost:8080/produk_crud.php`
+- **Aplikasi Utama (Login, Belanja, Pembayaran QRIS/Bank/E-Wallet/COD, Kasir POS, Stok & Gudang):** `http://localhost:8080/index.html`
+- **Halaman Login Alternatif (PHP Native):** `http://localhost:8080/auth.php`
 - **REST API JSON Produk:** `http://localhost:8080/api/produk.php`
 - **Cek Koneksi Web → DB:** `http://localhost:8080/cek-db.php`
 - **Nagios Web UI:** `http://localhost:8000`

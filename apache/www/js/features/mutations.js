@@ -23,7 +23,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Catat Mutasi / Transfer Stok</h2>
-              <p class="card-subtitle">Pilih <code>NULL</code> sebagai asal untuk penerimaan barang masuk awal</p>
+              <p class="card-subtitle">Kosongkan asal jika barang baru masuk dari supplier atau mitra</p>
             </div>
           </div>
           <div class="card-body">
@@ -35,14 +35,14 @@
                 </select>
               </div>
               <div class="field full">
-                <label for="mutAsal">Lokasi Asal (<code>lokasi_asal_id</code>)</label>
+                <label for="mutAsal">Lokasi Asal</label>
                 <select id="mutAsal" class="select-input">
-                  <option value="">NULL — Barang Masuk Awal / Mitra</option>
+                  <option value="">Barang Masuk Baru / Titipan Mitra</option>
                   ${db.lokasi_gudang.map((l) => `<option value="${l.lokasi_id}">${esc(l.nama_lokasi)} (${esc(l.tipe_lokasi)})</option>`).join('')}
                 </select>
               </div>
               <div class="field full">
-                <label for="mutTujuan">Lokasi Tujuan (<code>lokasi_tujuan_id</code>)</label>
+                <label for="mutTujuan">Lokasi Tujuan</label>
                 <select id="mutTujuan" class="select-input">
                   ${db.lokasi_gudang.map((l, idx) => `<option value="${l.lokasi_id}" ${idx === 2 ? 'selected' : ''}>${esc(l.nama_lokasi)} (${esc(l.tipe_lokasi)})</option>`).join('')}
                 </select>
@@ -54,7 +54,7 @@
               <div class="field">
                 <label for="mutPetugas">Petugas Gudang</label>
                 <select id="mutPetugas" class="select-input">
-                  ${petugasList.map((u) => `<option value="${u.pengguna_id}" ${u.pengguna_id === 3 ? 'selected' : ''}>${esc(u.nama)}</option>`).join('')}
+                  ${petugasList.map((u) => `<option value="${u.pengguna_id}" ${u.pengguna_id === UI.state.activeUserId ? 'selected' : ''}>${esc(u.nama)}</option>`).join('')}
                 </select>
               </div>
               <div class="full">
@@ -67,10 +67,9 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Audit Log Mutasi Stok (Query 6)</h2>
-              <p class="card-subtitle">Self-reference <code>lokasi_gudang</code> asal &amp; tujuan dengan <code>COALESCE</code> untuk barang masuk</p>
+              <h2 class="card-title">Riwayat Pindah Stok</h2>
+              <p class="card-subtitle">Catatan keluar masuk barang antar gudang dan cabang toko</p>
             </div>
-            <button class="btn btn-outline btn-sm" id="btnViewQ6">Lihat SQL</button>
           </div>
           <div class="table-wrap">
             <table>
@@ -103,8 +102,6 @@
         </section>
       </div>
     `;
-
-    document.getElementById('btnViewQ6').addEventListener('click', () => Features.openSqlExplorerModal('q6'));
 
     document.getElementById('mutasiForm').addEventListener('submit', async (e) => {
       e.preventDefault();

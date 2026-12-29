@@ -31,22 +31,31 @@
     const details = db.detail_transaksi.filter((d) => d.transaksi_id === transaksiId);
     const bagiHasilList = db.bagi_hasil.filter((b) => b.transaksi_id === transaksiId);
 
+    const pay = Store.findPembayaranByTransaksi(transaksiId);
+    const payBadge = pay && typeof Features.formatPaymentBadge === 'function'
+      ? Features.formatPaymentBadge(pay.metode, pay.channel)
+      : '<span class="badge badge-neutral">-</span>';
+
     openModal(`Detail Struk ${trx.kode_transaksi}`, `
       <div class="grid-2" style="gap:12px">
         <div class="card" style="padding:14px">
-          <div class="summary-line"><span class="muted-text">Kode Transaksi</span><code>${esc(trx.kode_transaksi)}</code></div>
+          <div class="summary-line"><span class="muted-text">Kode Pesanan</span><code>${esc(trx.kode_transaksi)}</code></div>
           <div class="summary-line"><span class="muted-text">Tanggal</span><span class="mono">${esc(trx.tanggal_transaksi)}</span></div>
-          <div class="summary-line"><span class="muted-text">Kanal</span><span class="badge ${trx.kanal === 'POS' ? 'badge-slate' : 'badge-rust'}">${esc(trx.kanal)}</span></div>
+          <div class="summary-line"><span class="muted-text">Kanal</span><span class="badge ${trx.kanal === 'POS' ? 'badge-slate' : 'badge-rust'}">${esc(trx.kanal === 'POS' ? 'Kasir Toko' : 'Online')}</span></div>
+          <div class="summary-line"><span class="muted-text">Metode Bayar</span><span>${payBadge}</span></div>
+          ${pay && pay.nomor_referensi ? `<div class="summary-line"><span class="muted-text">No. Referensi</span><code class="mono">${esc(pay.nomor_referensi)}</code></div>` : ''}
         </div>
         <div class="card" style="padding:14px">
-          <div class="summary-line"><span class="muted-text">Pembeli</span><strong>${pembeli ? esc(pembeli.nama) : 'Walk-In Customer (NULL)'}</strong></div>
-          <div class="summary-line"><span class="muted-text">Kasir</span><span>${kasir ? esc(kasir.nama) : '- (ONLINE)'}</span></div>
+          <div class="summary-line"><span class="muted-text">Pembeli</span><strong>${pembeli ? esc(pembeli.nama) : 'Pembeli Langsung'}</strong></div>
+          <div class="summary-line"><span class="muted-text">Kasir</span><span>${kasir ? esc(kasir.nama) : '- (Online)'}</span></div>
           <div class="summary-line"><span class="muted-text">Lokasi</span><span>${esc(lokasi ? lokasi.nama_lokasi : '-')}</span></div>
+          <div class="summary-line"><span class="muted-text">Status</span><span class="badge ${trx.status_pembayaran === 'LUNAS' ? 'badge-green' : 'badge-amber'}">${esc(trx.status_pembayaran)}</span></div>
+          ${pay && pay.catatan ? `<div class="summary-line"><span class="muted-text">Catatan</span><span style="font-size:12px;text-align:right">${esc(pay.catatan)}</span></div>` : ''}
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header"><h3 class="card-title">Item Dibeli (<code>detail_transaksi</code>)</h3></div>
+        <div class="card-header"><h3 class="card-title">Barang Dibeli</h3></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -78,7 +87,7 @@
 
       ${bagiHasilList.length ? `
         <div class="card">
-          <div class="card-header"><h3 class="card-title">Otomasi Bagi Hasil Konsinyasi (<code>bagi_hasil</code>)</h3></div>
+          <div class="card-header"><h3 class="card-title">Pembagian Hasil Mitra</h3></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -173,16 +182,23 @@
 
             <div class="grid-products" style="grid-template-columns:repeat(auto-fill, minmax(220px, 1fr))">
               ${availableInStore.length ? availableInStore.map(({ produk: p, stok }) => `
-                <div class="product-card" style="padding:12px;gap:8px">
-                  <div class="product-top">
-                    <span class="qr-chip">${esc(p.kode_qr)}</span>
-                    <span class="badge badge-green">Stok: ${stok}</span>
+                <div class="product-card" style="padding:10px;gap:8px">
+                  <div style="display:flex;gap:10px;align-items:center">
+                    <img src="${UI.getProductImageUrl(p.kode_qr)}" alt="${esc(p.nama_produk)}" class="mini-thumb" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
+                    <div style="min-width:0;flex:1">
+                      <div style="display:flex;justify-content:space-between;gap:4px;align-items:center">
+                        <span class="qr-chip" style="font-size:9.5px">${esc(p.kode_qr)}</span>
+                        <span class="badge badge-green">Stok: ${stok}</span>
+                      </div>
+                      <div style="font-weight:700;font-size:13px;margin-top:3px">${esc(p.nama_produk)}</div>
+                    </div>
                   </div>
-                  <div style="font-weight:700;font-size:14px">${esc(p.nama_produk)}</div>
                   <div class="muted-text">Size ${esc(p.ukuran)} &bull; ${esc(p.kondisi)}</div>
                   <div class="product-price-row">
-                    <span class="price" style="font-size:16px">${formatRp(p.harga_jual)}</span>
-                    <button class="btn btn-primary btn-sm" data-pos-add="${p.produk_id}">+ Tambah</button>
+                    <div class="product-price-head">
+                      <span class="price" style="font-size:17px">${formatRp(p.harga_jual)}</span>
+                      <button class="btn btn-primary btn-sm" data-pos-add="${p.produk_id}">+ Tambah</button>
+                    </div>
                   </div>
                 </div>
               `).join('') : '<div class="empty-state" style="grid-column:1/-1">Stok produk di cabang toko ini kosong. Lakukan mutasi stok dari gudang terlebih dahulu.</div>'}
@@ -200,7 +216,7 @@
           </div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
             <div class="field">
-              <label for="posPembeliSelect">Pembeli (<code>pembeli_id</code>)</label>
+              <label for="posPembeliSelect">Pembeli</label>
               <select id="posPembeliSelect" class="select-input">
                 <option value="" ${state.posPembeliId === '' ? 'selected' : ''}>Walk-In Customer (NULL)</option>
                 ${buyers.map((b) => `<option value="${b.pengguna_id}" ${String(state.posPembeliId) === String(b.pengguna_id) ? 'selected' : ''}>${esc(b.nama)} (${esc(b.email)})</option>`).join('')}
@@ -236,7 +252,7 @@
                 <span>Total Bayar</span>
                 <span>${formatRp(posTotal)}</span>
               </div>
-              <button class="btn btn-forest btn-full" id="posPayBtn">Selesaikan Transaksi POS (LUNAS)</button>
+              <button class="btn btn-primary btn-full" id="posPayBtn">Pilih Pembayaran &amp; Bayar &rarr;</button>
             ` : '<div class="empty-state">Belum ada item dipilih di struk POS.</div>'}
           </div>
         </section>
@@ -249,8 +265,8 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Riwayat Transaksi Omnichannel (Query 5)</h2>
-            <p class="card-subtitle">Menampilkan <code>Walk-In Customer</code> saat <code>pembeli_id IS NULL</code></p>
+            <h2 class="card-title">${role === 'PEMBELI' ? 'Pesanan Saya' : 'Riwayat Pesanan & Transaksi'}</h2>
+            <p class="card-subtitle">Klik <strong>Bayar</strong> pada pesanan berstatus <strong>PENDING</strong> untuk membayar lewat QRIS, Transfer Bank, atau E-Wallet.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <select id="trxFilterKanal" class="select-input" style="width:auto">
@@ -262,45 +278,54 @@
               <option value="ALL" ${state.trxFilter.status === 'ALL' ? 'selected' : ''}>Semua Status</option>
               <option value="LUNAS" ${state.trxFilter.status === 'LUNAS' ? 'selected' : ''}>LUNAS</option>
               <option value="PENDING" ${state.trxFilter.status === 'PENDING' ? 'selected' : ''}>PENDING</option>
+              <option value="BATAL" ${state.trxFilter.status === 'BATAL' ? 'selected' : ''}>BATAL</option>
             </select>
+            <button type="button" class="btn btn-outline btn-sm" id="exportTrxCsvBtn">Export CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="printTrxBtn">Cetak</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Kode Transaksi</th>
+                <th>Kode</th>
                 <th>Tanggal</th>
-                <th>Kanal</th>
                 <th>Pembeli</th>
-                <th>Kasir</th>
-                <th>Lokasi Toko</th>
-                <th class="text-right">Total Harga</th>
+                <th>Metode Bayar</th>
+                <th>Lokasi</th>
+                <th class="text-right">Total</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              ${trxRows.length ? trxRows.map((t) => `
-                <tr>
-                  <td><code>${esc(t.kode_transaksi)}</code></td>
-                  <td class="mono">${esc(t.tanggal_transaksi)}</td>
-                  <td><span class="badge ${t.kanal === 'POS' ? 'badge-slate' : 'badge-rust'}">${esc(t.kanal)}</span></td>
-                  <td>${t.pembeli_id === null ? '<em>Walk-In Customer</em>' : esc(t.nama_pembeli)}</td>
-                  <td>${esc(t.nama_kasir)}</td>
-                  <td>${esc(t.nama_lokasi)}</td>
-                  <td class="text-right"><strong>${formatRp(t.total_harga)}</strong></td>
-                  <td><span class="badge ${t.status_pembayaran === 'LUNAS' ? 'badge-green' : 'badge-amber'}">${esc(t.status_pembayaran)}</span></td>
-                  <td>
-                    <div style="display:flex;gap:6px">
-                      <button class="btn btn-outline btn-sm" data-trx-detail="${t.transaksi_id}">Detail</button>
-                      ${t.status_pembayaran === 'PENDING' && role !== 'PEMBELI' ? `
-                        <button class="btn btn-forest btn-sm" data-trx-pay="${t.transaksi_id}">Lunasi</button>
-                      ` : ''}
-                    </div>
-                  </td>
-                </tr>
-              `).join('') : '<tr><td colspan="9" class="empty-state">Tidak ada transaksi ditemukan.</td></tr>'}
+              ${trxRows.length ? trxRows.map((t) => {
+                const canPay = t.status_pembayaran === 'PENDING' && (role !== 'PEMBELI' || t.pembeli_id === activeUser.pengguna_id);
+                const statusBadgeCls = t.status_pembayaran === 'LUNAS' ? 'badge-green' : t.status_pembayaran === 'BATAL' ? 'badge-danger' : 'badge-amber';
+                const payBadge = typeof Features.formatPaymentBadge === 'function'
+                  ? Features.formatPaymentBadge(t.metode_pembayaran, t.channel_pembayaran)
+                  : '<span class="badge badge-neutral">-</span>';
+                return `
+                  <tr>
+                    <td><code>${esc(t.kode_transaksi)}</code><div class="muted-text" style="font-size:11px">${esc(t.kanal === 'POS' ? 'Kasir Toko' : 'Online')}</div></td>
+                    <td class="mono" style="font-size:11.5px">${esc(t.tanggal_transaksi)}</td>
+                    <td>${t.pembeli_id === null ? '<em>Pembeli Langsung</em>' : esc(t.nama_pembeli)}</td>
+                    <td>${payBadge}</td>
+                    <td>${esc(t.nama_lokasi)}</td>
+                    <td class="text-right"><strong>${formatRp(t.total_harga)}</strong></td>
+                    <td><span class="badge ${statusBadgeCls}">${esc(t.status_pembayaran)}</span></td>
+                    <td>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <button class="btn btn-outline btn-sm" data-trx-detail="${t.transaksi_id}">Struk</button>
+                        ${canPay ? `
+                          <button class="btn btn-primary btn-sm" data-trx-pay="${t.transaksi_id}">Bayar</button>
+                          <button class="btn btn-danger-outline btn-sm" data-trx-cancel="${t.transaksi_id}" data-trx-code="${esc(t.kode_transaksi)}">Batal</button>
+                        ` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('') : '<tr><td colspan="8" class="empty-state">Belum ada pesanan ditemukan.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -378,22 +403,147 @@
 
       const payBtn = document.getElementById('posPayBtn');
       if (payBtn) {
-        payBtn.addEventListener('click', async () => {
-          try {
-            const trx = await Store.createTransaksi({
-              kanal: 'POS',
-              lokasi_id: state.posLokasiId,
-              pembeli_id: state.posPembeliId ? Number(state.posPembeliId) : null,
-              kasir_id: selectedKasirId,
-              status_pembayaran: 'LUNAS',
-              items: state.posCart
+        payBtn.addEventListener('click', () => {
+          let chosenMethod = 'TUNAI';
+          let chosenChannel = 'Tunai';
+          const qrisSvg = global.ThriftHubQR && typeof global.ThriftHubQR.toSvg === 'function'
+            ? global.ThriftHubQR.toSvg(`THRIFTHUB-POS|TOTAL:${Math.round(posTotal)}`, { sizePx: 150, quiet: 2, fg: '#0b0c0b', bg: '#ffffff' })
+            : '';
+
+          UI.openModal('Pembayaran Kasir (POS)', `
+            <div class="summary-line" style="padding:12px 14px;background:#101210;border:1px solid var(--border-strong);border-radius:8px">
+              <span class="muted-text" style="font-weight:600">TOTAL TAGIHAN</span>
+              <strong style="font-family:var(--font-display);font-size:28px;color:var(--volt)">${formatRp(posTotal)}</strong>
+            </div>
+
+            <div class="pay-method-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr))">
+              <button type="button" class="pay-method-card active" data-pos-method="TUNAI">
+                <strong>Tunai (Cash)</strong>
+                <span class="muted-text">Hitung kembalian</span>
+              </button>
+              <button type="button" class="pay-method-card" data-pos-method="QRIS">
+                <strong>QRIS</strong>
+                <span class="muted-text">Scan QR langsung</span>
+              </button>
+              <button type="button" class="pay-method-card" data-pos-method="BANK_TRANSFER">
+                <strong>Debit / Transfer</strong>
+                <span class="muted-text">BCA / BNI / BRI</span>
+              </button>
+            </div>
+
+            <div id="posMethodPanel">
+              <div class="pay-detail-box">
+                <div class="field">
+                  <label for="posCashInput">Uang Diterima dari Pembeli</label>
+                  <input id="posCashInput" type="number" class="text-input" min="0" value="${Math.round(posTotal)}" />
+                </div>
+                <div class="pay-chip-row" style="margin-top:8px">
+                  <button type="button" class="tab-btn" data-cash-quick="${Math.round(posTotal)}">Uang Pas</button>
+                  <button type="button" class="tab-btn" data-cash-quick="100000">Rp100rb</button>
+                  <button type="button" class="tab-btn" data-cash-quick="200000">Rp200rb</button>
+                  <button type="button" class="tab-btn" data-cash-quick="500000">Rp500rb</button>
+                </div>
+                <div class="summary-line" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-strong)">
+                  <span class="muted-text">Kembalian</span>
+                  <strong id="posChangeText" style="font-size:20px;color:var(--volt)">Rp0</strong>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-full" id="posConfirmPayBtn">Selesaikan Transaksi (LUNAS) &checkmark;</button>
+          `);
+
+          const updateChange = () => {
+            const inp = document.getElementById('posCashInput');
+            const out = document.getElementById('posChangeText');
+            if (!inp || !out) return;
+            const diff = Number(inp.value || 0) - posTotal;
+            out.textContent = diff >= 0 ? formatRp(diff) : `Kurang ${formatRp(Math.abs(diff))}`;
+            out.style.color = diff >= 0 ? 'var(--volt)' : 'var(--danger)';
+          };
+
+          const bindCashEvents = () => {
+            const inp = document.getElementById('posCashInput');
+            if (inp) inp.addEventListener('input', updateChange);
+            document.querySelectorAll('[data-cash-quick]').forEach((qb) => {
+              qb.addEventListener('click', () => {
+                if (inp) inp.value = qb.dataset.cashQuick;
+                updateChange();
+              });
             });
-            state.posCart = [];
-            showToast(`Transaksi POS ${trx.kode_transaksi} berhasil dicatat!`);
-            UI.renderAll();
-          } catch (err) {
-            showToast(err.message, 'error');
-          }
+            updateChange();
+          };
+          bindCashEvents();
+
+          document.querySelectorAll('[data-pos-method]').forEach((mb) => {
+            mb.addEventListener('click', () => {
+              document.querySelectorAll('[data-pos-method]').forEach((x) => x.classList.remove('active'));
+              mb.classList.add('active');
+              chosenMethod = mb.dataset.posMethod;
+              const panel = document.getElementById('posMethodPanel');
+              if (chosenMethod === 'TUNAI') {
+                chosenChannel = 'Tunai';
+                panel.innerHTML = `
+                  <div class="pay-detail-box">
+                    <div class="field">
+                      <label for="posCashInput">Uang Diterima dari Pembeli</label>
+                      <input id="posCashInput" type="number" class="text-input" min="0" value="${Math.round(posTotal)}" />
+                    </div>
+                    <div class="pay-chip-row" style="margin-top:8px">
+                      <button type="button" class="tab-btn" data-cash-quick="${Math.round(posTotal)}">Uang Pas</button>
+                      <button type="button" class="tab-btn" data-cash-quick="100000">Rp100rb</button>
+                      <button type="button" class="tab-btn" data-cash-quick="200000">Rp200rb</button>
+                      <button type="button" class="tab-btn" data-cash-quick="500000">Rp500rb</button>
+                    </div>
+                    <div class="summary-line" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-strong)">
+                      <span class="muted-text">Kembalian</span>
+                      <strong id="posChangeText" style="font-size:20px;color:var(--volt)">Rp0</strong>
+                    </div>
+                  </div>`;
+                bindCashEvents();
+              } else if (chosenMethod === 'QRIS') {
+                chosenChannel = 'QRIS Kasir';
+                panel.innerHTML = `<div class="pay-detail-box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div class="qr-frame">${qrisSvg}</div><div><strong>Scan QRIS Kasir</strong><p class="muted-text" style="margin-top:4px">Tunjukkan QR ini ke pembeli untuk discan, lalu klik Selesaikan Transaksi.</p></div></div>`;
+              } else {
+                chosenChannel = 'BCA EDC';
+                panel.innerHTML = `<div class="pay-detail-box"><div class="field"><label for="posBankSel">Pilih Bank / EDC</label><select id="posBankSel" class="select-input"><option>BCA EDC</option><option>BNI EDC</option><option>BRI EDC</option><option>Mandiri EDC</option></select></div></div>`;
+                document.getElementById('posBankSel').addEventListener('change', (ev) => { chosenChannel = ev.target.value; });
+              }
+            });
+          });
+
+          document.getElementById('posConfirmPayBtn').addEventListener('click', async () => {
+            const confirmBtn = document.getElementById('posConfirmPayBtn');
+            confirmBtn.disabled = true;
+            try {
+              const cashInp = document.getElementById('posCashInput');
+              const uangDiterima = chosenMethod === 'TUNAI' && cashInp ? Number(cashInp.value || 0) : null;
+              if (chosenMethod === 'TUNAI' && uangDiterima < posTotal) {
+                showToast('Uang diterima kurang dari total tagihan.', 'error');
+                confirmBtn.disabled = false;
+                return;
+              }
+              const trx = await Store.createTransaksi({
+                kanal: 'POS',
+                lokasi_id: state.posLokasiId,
+                pembeli_id: state.posPembeliId ? Number(state.posPembeliId) : null,
+                kasir_id: selectedKasirId,
+                status_pembayaran: 'LUNAS',
+                metode_pembayaran: chosenMethod,
+                channel_pembayaran: chosenChannel,
+                uang_diterima: uangDiterima,
+                items: state.posCart
+              });
+              state.posCart = [];
+              UI.closeModal();
+              const infoKembali = trx.kembalian != null ? ` Kembalian: ${formatRp(trx.kembalian)}.` : '';
+              showToast(`Transaksi ${trx.kode_transaksi} berhasil (${chosenChannel})!${infoKembali}`);
+              UI.renderAll();
+            } catch (err) {
+              showToast(err.message, 'error');
+              confirmBtn.disabled = false;
+            }
+          });
         });
       }
     }
@@ -407,17 +557,70 @@
       renderPos(container);
     });
 
+    const expTrxBtn = document.getElementById('exportTrxCsvBtn');
+    if (expTrxBtn) {
+      expTrxBtn.addEventListener('click', () => {
+        UI.downloadCsv(
+          `thrifthub-transaksi-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['Kode Transaksi', 'Tanggal', 'Kanal', 'Pembeli', 'Metode Bayar', 'Channel', 'Lokasi', 'Total', 'Status'],
+          trxRows.map((t) => [
+            t.kode_transaksi,
+            t.tanggal_transaksi,
+            t.kanal,
+            t.pembeli_id === null ? 'Pembeli Langsung' : t.nama_pembeli,
+            t.metode_pembayaran || '-',
+            t.channel_pembayaran || '-',
+            t.nama_lokasi,
+            t.total_harga,
+            t.status_pembayaran
+          ])
+        );
+        showToast('Riwayat transaksi berhasil diunduh (CSV).');
+      });
+    }
+    const prTrxBtn = document.getElementById('printTrxBtn');
+    if (prTrxBtn) {
+      prTrxBtn.addEventListener('click', () => {
+        UI.printReport(
+          'Laporan Riwayat Transaksi ThriftHub',
+          `Filter Kanal: ${state.trxFilter.kanal} | Status: ${state.trxFilter.status}`,
+          ['Kode', 'Tanggal', 'Kanal', 'Pembeli', 'Metode', 'Lokasi', 'Total', 'Status'],
+          trxRows.map((t) => [
+            t.kode_transaksi,
+            t.tanggal_transaksi,
+            t.kanal,
+            t.pembeli_id === null ? 'Pembeli Langsung' : t.nama_pembeli,
+            [t.metode_pembayaran, t.channel_pembayaran].filter(Boolean).join(' ') || '-',
+            t.nama_lokasi,
+            formatRp(t.total_harga),
+            t.status_pembayaran
+          ])
+        );
+      });
+    }
+
     container.querySelectorAll('[data-trx-detail]').forEach((btn) => {
       btn.addEventListener('click', () => openTransactionDetailModal(Number(btn.dataset.trxDetail)));
     });
     container.querySelectorAll('[data-trx-pay]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof Features.openCheckoutForTransaction === 'function') {
+          Features.openCheckoutForTransaction(Number(btn.dataset.trxPay));
+        }
+      });
+    });
+    container.querySelectorAll('[data-trx-cancel]').forEach((btn) => {
       btn.addEventListener('click', async () => {
+        const code = btn.dataset.trxCode;
+        if (!window.confirm(`Batalkan pesanan ${code}? Stok barang akan dikembalikan otomatis.`)) return;
+        btn.disabled = true;
         try {
-          const trx = await Store.markTransaksiLunas(Number(btn.dataset.trxPay));
-          showToast(`Pembayaran ${trx.kode_transaksi} ditandai LUNAS.`);
+          await Store.cancelTransaksi(Number(btn.dataset.trxCancel));
+          showToast(`Pesanan ${code} dibatalkan dan stok sudah dikembalikan.`, 'info');
           UI.renderAll();
         } catch (err) {
           showToast(err.message, 'error');
+          btn.disabled = false;
         }
       });
     });

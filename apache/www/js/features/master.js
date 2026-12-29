@@ -1,25 +1,25 @@
 /**
- * Fitur Master Data Pengguna, Lokasi & Skema Database (F01)
+ * Halaman Pengguna & Cabang Toko (khusus ADMIN — termasuk ubah peran user)
  */
 (function (global) {
   'use strict';
 
   const Store = global.ThriftHubStore;
-  const { SCHEMA_TABLES } = global.ThriftHubData;
   const UI = global.ThriftHubUI;
   const Features = global.ThriftHubFeatures;
 
   function renderMaster(container) {
-    const { esc } = UI;
+    const { esc, getActiveUser, showToast } = UI;
     const db = Store.getDb();
+    const activeUser = getActiveUser();
 
     container.innerHTML = `
       <div class="grid-2">
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Daftar Pengguna &amp; Peran RBAC (<code>pengguna</code> &amp; <code>peran</code>)</h2>
-              <p class="card-subtitle">Termasuk penanganan kolom <code>no_hp IS NULL</code></p>
+              <h2 class="card-title">Daftar Akun Pengguna</h2>
+              <p class="card-subtitle">Atur peran tim atau naikkan peran pengguna yang baru mendaftar</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -35,14 +35,18 @@
               </thead>
               <tbody>
                 ${db.pengguna.map((u) => {
-                  const p = Store.findPeran(u.peran_id);
+                  const isSelf = activeUser && u.pengguna_id === activeUser.pengguna_id;
                   return `
                     <tr>
                       <td class="mono">${u.pengguna_id}</td>
-                      <td><strong>${esc(u.nama)}</strong></td>
-                      <td class="mono">${esc(u.email)}</td>
-                      <td>${u.no_hp ? esc(u.no_hp) : '<span class="badge badge-neutral">NULL</span>'}</td>
-                      <td><span class="badge badge-slate">${esc(p ? p.nama_peran : '-')}</span></td>
+                      <td><strong>${esc(u.nama)}</strong>${isSelf ? ' <span class="badge badge-green">Anda</span>' : ''}</td>
+                      <td class="mono" style="font-size:12px">${esc(u.email)}</td>
+                      <td>${u.no_hp ? esc(u.no_hp) : '<span class="muted-text">-</span>'}</td>
+                      <td>
+                        <select class="select-input" style="padding:5px 8px;font-size:12px;min-width:140px" data-role-user="${u.pengguna_id}" ${isSelf ? 'disabled title="Tidak dapat menurunkan peran akun sendiri"' : ''}>
+                          ${db.peran.map((p) => `<option value="${p.peran_id}" ${u.peran_id === p.peran_id ? 'selected' : ''}>${esc(p.nama_peran)}</option>`).join('')}
+                        </select>
+                      </td>
                     </tr>
                   `;
                 }).join('')}
@@ -54,8 +58,8 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Cabang Toko &amp; Gudang (<code>lokasi_gudang</code>)</h2>
-              <p class="card-subtitle">Constraint <code>CHECK (tipe_lokasi IN ('GUDANG', 'TOKO'))</code></p>
+              <h2 class="card-title">Cabang Toko &amp; Gudang</h2>
+              <p class="card-subtitle">Daftar lokasi penyimpanan dan penjualan produk</p>
             </div>
           </div>
           <div class="table-wrap">
@@ -82,38 +86,23 @@
           </div>
         </section>
       </div>
-
-      <section class="card">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title">Struktur 11 Tabel Basis Data (<code>01_skema_thrifthub.sql</code>)</h2>
-            <p class="card-subtitle">Referensi Primary Key, Foreign Key, dan constraint integritas data</p>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Nama Tabel</th>
-                <th>Primary Key</th>
-                <th>Kolom &amp; Relasi</th>
-                <th>Catatan Bisnis</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${SCHEMA_TABLES.map((t) => `
-                <tr>
-                  <td><code>${esc(t.name)}</code></td>
-                  <td class="mono">${esc(t.pk)}</td>
-                  <td style="font-size:12px">${esc(t.cols)}</td>
-                  <td class="muted-text">${esc(t.note)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
     `;
+
+    container.querySelectorAll('[data-role-user]').forEach((sel) => {
+      sel.addEventListener('change', async () => {
+        const uid = Number(sel.dataset.roleUser);
+        const peranId = Number(sel.value);
+        sel.disabled = true;
+        try {
+          const res = await Store.updateUserRole(uid, peranId);
+          showToast(`Peran pengguna #${uid} diubah menjadi ${res.nama_peran}.`);
+          UI.renderAll();
+        } catch (err) {
+          showToast(err.message, 'error');
+          UI.renderAll();
+        }
+      });
+    });
   }
 
   Features.master = renderMaster;

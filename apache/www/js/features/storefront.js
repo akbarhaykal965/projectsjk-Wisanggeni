@@ -1,5 +1,5 @@
 /**
- * Fitur Etalase Pembeli, Kurasi Premium & Keranjang Checkout Online (F08)
+ * Storefront Utama — Full-Width Hero Carousel + 4-Column Featured Grid (Urban Threads Style)
  */
 (function (global) {
   'use strict';
@@ -7,6 +7,58 @@
   const Store = global.ThriftHubStore;
   const UI = global.ThriftHubUI;
   const Features = global.ThriftHubFeatures;
+
+  const HERO_SLIDES = [
+    {
+      eyebrow: 'WISANGGENI. REAL THRIFT.',
+      title: 'BUILT IN THE CITY.<br /><span>MADE TO STAND OUT.</span>',
+      sub: 'Streetwear thrift terkurasi — jaket vintage, sepatu retro, dan aksesoris pilihan dengan stok asli tiap cabang.',
+      cta: 'SHOP NEW ARRIVALS →',
+      target: 'ALL',
+      bg: 'img/hero-owner.jpg?v=12',
+      bgPos: '72% 10%',
+      hotspots: [
+        { x: 75, y: 34, qr: 'QR-TH-014', label: 'Hoodie' },
+        { x: 73, y: 71, qr: 'QR-TH-004', label: 'Cargo' },
+        { x: 67, y: 90, qr: 'QR-TH-009', label: 'Sneakers' }
+      ]
+    },
+    {
+      eyebrow: 'FOOTWEAR DROP.',
+      title: 'RETRO KICKS.<br /><span>READY TO WALK.</span>',
+      sub: 'Koleksi chunky sneakers, canvas high-top, hingga penny loafers kulit yang siap melengkapi outfit skena kamu.',
+      cta: 'SHOP SHOES →',
+      target: '6',
+      bg: 'img/products/qr-th-009.jpg',
+      bgPos: '64% 48%',
+      hotspots: [
+        { x: 62, y: 52, qr: 'QR-TH-009', label: 'Chunky Sneakers' }
+      ]
+    },
+    {
+      eyebrow: 'VINTAGE OUTERWEAR.',
+      title: 'LAYER UP.<br /><span>ZERO FAST-FASHION.</span>',
+      sub: 'Denim trucker 90s, windbreaker colorblock, hingga harrington klasik. Setiap piece cuma ada sedikit.',
+      cta: 'SHOP OUTERWEAR →',
+      target: '1',
+      bg: 'img/products/qr-th-008.jpg',
+      bgPos: '66% 42%',
+      hotspots: [
+        { x: 64, y: 46, qr: 'QR-TH-008', label: 'Harrington Jacket' }
+      ]
+    }
+  ];
+
+  let heroAutoTimer = null;
+
+  const CATEGORY_TITLES = {
+    ALL: 'FEATURED PRODUCTS',
+    '1': 'OUTERWEAR',
+    TOPS: 'TOPS & HOODIES',
+    '4': 'BOTTOMS & CARGO',
+    '6': 'SHOES & FOOTWEAR',
+    '5': 'ACCESSORIES'
+  };
 
   function addToOnlineCart(produkId, lokasiId) {
     const { state, showToast } = UI;
@@ -27,11 +79,11 @@
     }
     UI.updateHeaderAndBadges();
     renderCartDrawer();
-    showToast(`"${prod.nama_produk}" ditambahkan ke keranjang online.`);
+    showToast(`"${prod.nama_produk}" masuk ke keranjang.`);
   }
 
   function renderCartDrawer() {
-    const { state, esc, formatRp, getActiveUser, getActiveRoleName, showToast, closeCartDrawer } = UI;
+    const { state, esc, formatRp, getActiveUser, getActiveRoleName, showToast } = UI;
     const body = document.getElementById('cartDrawerBody');
     const db = Store.getDb();
     const buyers = db.pengguna.filter((u) => {
@@ -47,18 +99,17 @@
     if (state.onlineCart.length === 0) {
       body.innerHTML = `
         <div class="empty-state">
-          <p><strong>Keranjang online masih kosong.</strong></p>
-          <p class="muted-text" style="margin-top:6px">Tambahkan item dari halaman Etalase Pembeli untuk melakukan simulasi transaksi <code>ONLINE</code>.</p>
+          <p><strong>Keranjang masih kosong.</strong></p>
+          <p class="muted-text" style="margin-top:6px">Pilih produk lalu klik <strong>ADD TO CART</strong>.</p>
         </div>
       `;
       return;
     }
 
-    // Catatan skema: transaksi memiliki 1 lokasi_id per header transaksi.
     const uniqueLocs = [...new Set(state.onlineCart.map((c) => c.lokasi_id))];
     const multiLocWarning = uniqueLocs.length > 1
       ? `<div class="banner banner-amber" style="padding:10px 12px;font-size:12px">
-           Karena tabel <code>transaksi</code> memiliki 1 kolom <code>lokasi_id</code>, item di keranjang sebaiknya berasal dari lokasi yang sama, atau checkout akan dipisah per lokasi.
+           Barang Anda berasal dari <strong>${uniqueLocs.length} cabang berbeda</strong>. Saat checkout, pesanan dibuat terpisah per lokasi.
          </div>`
       : '';
 
@@ -77,12 +128,14 @@
           return `
             <div class="cart-item">
               <div class="cart-item-head">
-                <div>
-                  <span class="qr-chip">${esc(p.kode_qr)}</span>
-                  <div style="font-weight:600;margin-top:4px">${esc(p.nama_produk)}</div>
-                  <div class="muted-text">Lokasi: ${esc(l ? l.nama_lokasi : '-')} (maks ${stokMax})</div>
+                <div style="display:flex;gap:10px;align-items:center">
+                  <img src="${UI.getProductImageUrl(p.kode_qr)}" alt="${esc(p.nama_produk)}" class="mini-thumb" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
+                  <div>
+                    <div style="font-weight:700;font-size:13px">${esc(p.nama_produk)}</div>
+                    <div class="muted-text" style="font-size:11.5px">${esc(p.ukuran)} &bull; ${esc(l ? l.nama_lokasi : '-')} (stok ${stokMax})</div>
+                  </div>
                 </div>
-                <button class="btn btn-ghost btn-sm" data-cart-remove="${idx}">Hapus</button>
+                <button class="btn btn-ghost btn-sm" data-cart-remove="${idx}">&times;</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <div class="qty-control">
@@ -98,24 +151,21 @@
       </div>
 
       <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
-        <div class="field">
-          <label for="onlineBuyerSelect">Akun Pembeli (<code>pembeli_id</code>)</label>
-          <select id="onlineBuyerSelect" class="select-input">
-            ${buyers.map((b) => `<option value="${b.pengguna_id}" ${Number(state.onlinePembeliId) === b.pengguna_id ? 'selected' : ''}>${esc(b.nama)} (${esc(b.email)})</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label for="onlinePayStatus">Status Pembayaran Awal</label>
-          <select id="onlinePayStatus" class="select-input">
-            <option value="LUNAS" ${state.onlineStatusBayar === 'LUNAS' ? 'selected' : ''}>LUNAS (Langsung Terbayar)</option>
-            <option value="PENDING" ${state.onlineStatusBayar === 'PENDING' ? 'selected' : ''}>PENDING (Menunggu Pembayaran)</option>
-          </select>
-        </div>
+        ${getActiveRoleName() !== 'PEMBELI' ? `
+          <div class="field">
+            <label for="onlineBuyerSelect">Pesan Atas Nama</label>
+            <select id="onlineBuyerSelect" class="select-input">
+              <option value="${activeUser.pengguna_id}" ${Number(state.onlinePembeliId) === activeUser.pengguna_id ? 'selected' : ''}>Akun saya: ${esc(activeUser.nama)}</option>
+              ${buyers.map((b) => `<option value="${b.pengguna_id}" ${Number(state.onlinePembeliId) === b.pengguna_id ? 'selected' : ''}>${esc(b.nama)} (${esc(b.email)})</option>`).join('')}
+            </select>
+          </div>
+        ` : `<div class="muted-text">Pembeli: <strong>${esc(activeUser.nama)}</strong></div>`}
         <div class="summary-line summary-total">
-          <span>Total Checkout</span>
+          <span>Total Belanja</span>
           <span>${formatRp(total)}</span>
         </div>
-        <button class="btn btn-primary btn-full" id="checkoutOnlineBtn">Proses Checkout ONLINE</button>
+        <button class="btn btn-primary btn-full" id="goToPaymentBtn">Lanjut ke Pembayaran &rarr;</button>
+        <p class="muted-text" style="font-size:11px;text-align:center">QRIS &bull; Transfer Bank &bull; E-Wallet &bull; COD</p>
       </div>
     `;
 
@@ -130,11 +180,8 @@
     body.querySelectorAll('[data-cart-dec]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.cartDec);
-        if (state.onlineCart[idx].jumlah > 1) {
-          state.onlineCart[idx].jumlah -= 1;
-        } else {
-          state.onlineCart.splice(idx, 1);
-        }
+        if (state.onlineCart[idx].jumlah > 1) state.onlineCart[idx].jumlah -= 1;
+        else state.onlineCart.splice(idx, 1);
         UI.updateHeaderAndBadges();
         renderCartDrawer();
       });
@@ -155,38 +202,16 @@
       });
     });
 
-    document.getElementById('onlineBuyerSelect').addEventListener('change', (e) => {
-      state.onlinePembeliId = Number(e.target.value);
-    });
-    document.getElementById('onlinePayStatus').addEventListener('change', (e) => {
-      state.onlineStatusBayar = e.target.value;
-    });
+    const buyerSel = document.getElementById('onlineBuyerSelect');
+    if (buyerSel) {
+      buyerSel.addEventListener('change', (e) => {
+        state.onlinePembeliId = Number(e.target.value);
+      });
+    }
 
-    document.getElementById('checkoutOnlineBtn').addEventListener('click', async () => {
-      try {
-        const groups = new Map();
-        for (const item of state.onlineCart) {
-          if (!groups.has(item.lokasi_id)) groups.set(item.lokasi_id, []);
-          groups.get(item.lokasi_id).push({ produk_id: item.produk_id, jumlah: item.jumlah });
-        }
-        const createdCodes = [];
-        for (const [locId, items] of groups.entries()) {
-          const trx = await Store.createTransaksi({
-            kanal: 'ONLINE',
-            lokasi_id: locId,
-            pembeli_id: state.onlinePembeliId,
-            kasir_id: null,
-            status_pembayaran: state.onlineStatusBayar,
-            items
-          });
-          createdCodes.push(trx.kode_transaksi);
-        }
-        state.onlineCart = [];
-        closeCartDrawer();
-        showToast(`Checkout ONLINE berhasil: ${createdCodes.join(', ')}`);
-        UI.renderAll();
-      } catch (err) {
-        showToast(err.message, 'error');
+    document.getElementById('goToPaymentBtn').addEventListener('click', () => {
+      if (typeof Features.openCheckoutFromCart === 'function') {
+        Features.openCheckoutFromCart();
       }
     });
   }
@@ -194,163 +219,419 @@
   function renderStorefront(container) {
     const { state, esc, formatRp } = UI;
     const db = Store.getDb();
-    const q4 = Store.runQuery4();
-    const premiumIds = new Set(q4.rows.map((r) => r.produk_id));
-
-    const { search, kategoriId, lokasiId, onlyAvailable } = state.storeFilter;
-    const term = search.trim().toLowerCase();
+    const slideIdx = Number(state.heroSlide || 0) % HERO_SLIDES.length;
+    const slide = HERO_SLIDES[slideIdx];
+    const { search, kategoriId, onlyAvailable } = state.storeFilter;
+    const term = String(search || '').trim().toLowerCase();
 
     const filtered = db.produk.filter((p) => {
       if (onlyAvailable && p.status_produk !== 'TERSEDIA') return false;
-      if (kategoriId !== 'ALL' && p.kategori_id !== Number(kategoriId)) return false;
+      if (kategoriId === 'TOPS') {
+        if (![2, 3].includes(Number(p.kategori_id))) return false;
+      } else if (kategoriId !== 'ALL') {
+        if (Number(p.kategori_id) !== Number(kategoriId)) return false;
+      }
       if (term && !p.nama_produk.toLowerCase().includes(term) && !p.kode_qr.toLowerCase().includes(term)) {
         return false;
-      }
-      if (lokasiId !== 'ALL') {
-        const stokDiLok = Store.getStokDiLokasi(p.produk_id, Number(lokasiId));
-        if (stokDiLok <= 0) return false;
       }
       return true;
     });
 
-    container.innerHTML = `
-      <div class="banner banner-amber">
-        <div>
-          <strong>Kurasi Premium Beranda Pembeli (Query 4)</strong>
-          <div class="muted-text">
-            Rata-rata harga produk tersedia saat ini <strong>${formatRp(Math.round(q4.avgHarga))}</strong>.
-            Produk dengan badge <strong>Kurasi Premium</strong> memiliki harga jual di atas rata-rata tersebut (${q4.rows.length} item).
+    // Di halaman utama tanpa filter, tampilkan produk TERSEDIA di depan
+    const sorted = [...filtered].sort((a, b) => {
+      if (a.status_produk !== b.status_produk) return a.status_produk === 'TERSEDIA' ? -1 : 1;
+      return b.produk_id - a.produk_id;
+    });
+
+    const showAll = Boolean(state.storeShowAll || term || kategoriId !== 'ALL');
+    const displayList = showAll ? sorted : sorted.slice(0, 8);
+    const heading = term
+      ? `HASIL PENCARIAN "${esc(search.toUpperCase())}"`
+      : (CATEGORY_TITLES[String(kategoriId)] || 'FEATURED PRODUCTS');
+
+    const cartIconSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11h11l2-8H6.5"/></svg>';
+
+    // Berita terbaru live dari MariaDB untuk diumumkan Bimo langsung di dashboard utama
+    const newestItems = [...db.produk].sort((a, b) => Number(b.produk_id) - Number(a.produk_id)).slice(0, 3);
+    const readyCount = db.produk.filter((p) => p.status_produk === 'TERSEDIA').length;
+    const pendingMine = db.transaksi.filter((t) => t.status_pembayaran === 'PENDING').length;
+    const shoesCount = db.produk.filter((p) => Number(p.kategori_id) === 6 && p.status_produk === 'TERSEDIA').length;
+    const bimoSvg = global.ThriftHubMascot && typeof global.ThriftHubMascot.createMascotSvg === 'function'
+      ? global.ThriftHubMascot.createMascotSvg('strip-size')
+      : '';
+    const defaultNews = newestItems.length
+      ? `AW! Drop terbaru masuk: <strong>${esc(newestItems[0].nama_produk)}</strong> (${formatRp(newestItems[0].harga_jual)}) &amp; total <strong>${readyCount} produk</strong> siap checkout!`
+      : `AW! Ada <strong>${readyCount} produk</strong> siap checkout hari ini!`;
+
+    const hotspotsHtml = (slide.hotspots || []).map((hs) => {
+      const prod = db.produk.find((p) => p.kode_qr === hs.qr);
+      if (!prod) return '';
+      return `
+        <div class="ut-hotspot" style="left:${hs.x}%;top:${hs.y}%">
+          <button type="button" class="ut-hotspot-pin" aria-label="${esc(hs.label)}" data-open-detail="${prod.produk_id}">
+            <span class="ut-hotspot-ring"></span>
+            <span class="ut-hotspot-dot"></span>
+          </button>
+          <div class="ut-hotspot-card">
+            <img src="${UI.getProductImageUrl(prod.kode_qr)}" alt="${esc(prod.nama_produk)}" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
+            <div>
+              <strong>${esc(prod.nama_produk)}</strong>
+              <span>${formatRp(prod.harga_jual)}</span>
+            </div>
           </div>
         </div>
-        <button class="btn btn-outline btn-sm" id="viewQ4Btn">Lihat SQL Query 4</button>
-      </div>
+      `;
+    }).join('');
 
-      <div class="filter-bar">
-        <div class="field grow-2">
-          <label for="sfSearch">Cari Produk / Kode QR</label>
-          <input id="sfSearch" class="text-input" type="text" placeholder="Contoh: QR-TH-004 atau Carhartt..." value="${esc(search)}" />
+    container.innerHTML = `
+      <!-- Interactive Full-Width Streetwear Hero (Unified Seamless Motion) -->
+      <section class="ut-hero" id="utHero">
+        <div class="ut-hero-bg-wrap" id="utHeroBgWrap">
+          <div class="ut-hero-bg" id="utHeroBg" style="background-image: url('${slide.bg}'); background-position: ${slide.bgPos || '72% 10%'};"></div>
         </div>
-        <div class="field">
-          <label for="sfKategori">Kategori</label>
-          <select id="sfKategori" class="select-input">
-            <option value="ALL">Semua Kategori</option>
-            ${db.kategori_produk.map((k) => `<option value="${k.kategori_id}" ${Number(kategoriId) === k.kategori_id ? 'selected' : ''}>${esc(k.nama_kategori)}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label for="sfLokasi">Lokasi Stok</label>
-          <select id="sfLokasi" class="select-input">
-            <option value="ALL">Semua Cabang &amp; Gudang</option>
-            ${db.lokasi_gudang.map((l) => `<option value="${l.lokasi_id}" ${Number(lokasiId) === l.lokasi_id ? 'selected' : ''}>${esc(l.nama_lokasi)} (${esc(l.tipe_lokasi)})</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label for="sfStatus">Status Produk</label>
-          <select id="sfStatus" class="select-input">
-            <option value="1" ${onlyAvailable ? 'selected' : ''}>Hanya TERSEDIA</option>
-            <option value="0" ${!onlyAvailable ? 'selected' : ''}>Semua Status</option>
-          </select>
-        </div>
-      </div>
+        <div class="ut-hero-ambient"></div>
+        <div class="ut-hero-scrim"></div>
+        <div class="ut-hero-spotlight" id="utHeroSpotlight"></div>
 
-      <div class="grid-products">
-        ${filtered.length ? filtered.map((p) => {
-          const kat = Store.findKategori(p.kategori_id);
-          const isPremium = premiumIds.has(p.produk_id);
-          const stokList = Store.getStokListProduk(p.produk_id).filter((s) => s.jumlah_stok > 0);
-          const ks = p.konsinyasi_id ? Store.findKonsinyasi(p.konsinyasi_id) : null;
-          const mitra = ks ? Store.findPengguna(ks.mitra_id) : null;
-          const canBuy = p.status_produk === 'TERSEDIA' && stokList.length > 0;
+        <div class="ut-hero-hotspots">${hotspotsHtml}</div>
 
-          return `
-            <article class="product-card ${isPremium ? 'premium' : ''}">
-              <div class="product-top">
-                <button class="qr-mini-btn" data-open-qr-modal="${p.produk_id}" title="Tampilkan Label QR">
-                  QR: ${esc(p.kode_qr)}
-                </button>
-                <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
-                  ${isPremium ? '<span class="badge badge-amber">Kurasi Premium</span>' : ''}
-                  <span class="badge ${p.status_produk === 'TERSEDIA' ? 'badge-green' : 'badge-neutral'}">${esc(p.status_produk)}</span>
+        <button type="button" class="ut-hero-arrow prev" id="heroPrevBtn" aria-label="Slide sebelumnya">&#8249;</button>
+        <button type="button" class="ut-hero-arrow next" id="heroNextBtn" aria-label="Slide berikutnya">&#8250;</button>
+
+        <div class="ut-hero-inner" id="utHeroCopy">
+          <div class="ut-hero-eyebrow">${esc(slide.eyebrow)}</div>
+          <h1 class="ut-hero-title">${slide.title}</h1>
+          <p class="ut-hero-sub">${esc(slide.sub)}</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px">
+            <button type="button" class="ut-hero-cta" style="margin-top:0" id="heroCtaBtn">${esc(slide.cta)}</button>
+            <button type="button" class="ut-hero-ghost-btn" id="heroBimoWaveBtn">Cek Info Drop</button>
+          </div>
+
+          <div class="ut-hero-dots" role="tablist" aria-label="Slide hero">
+            ${HERO_SLIDES.map((_, i) => `
+              <button type="button" class="ut-dot ${i === slideIdx ? 'active' : ''}" data-hero-dot="${i}" aria-label="Slide ${i + 1}">
+                ${i === slideIdx ? '<span class="ut-dot-fill"></span>' : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Bimo News Strip (langsung tampil di halaman utama!) -->
+      <section class="ut-bimo-section">
+        <div class="ut-bimo-strip" id="homeBimoStrip">
+          <button type="button" class="ut-bimo-avatar" id="homeBimoBtn" title="Pencet Bimo! (Ada suara AW!)">
+            ${bimoSvg}
+            <span class="ut-bimo-tap">TAP &bull; AW!</span>
+          </button>
+
+          <div class="ut-bimo-content">
+            <div class="ut-bimo-top">
+              <span class="badge badge-green">BIMO LIVE</span>
+              <span class="muted-text" style="font-size:11px;letter-spacing:0.06em;text-transform:uppercase;">Kabar Drop &amp; Update Terbaru</span>
+            </div>
+            <div class="ut-bimo-msg" id="homeBimoMsg">${defaultNews}</div>
+            <div class="ut-bimo-chips">
+              <button type="button" class="bimo-chip active" data-home-bimo="new">Yang Baru (${newestItems.length})</button>
+              <button type="button" class="bimo-chip" data-home-bimo="shoes">Sepatu (${shoesCount})</button>
+              <button type="button" class="bimo-chip" data-home-bimo="pick">Pilihin Barang</button>
+              ${pendingMine > 0 ? `<button type="button" class="bimo-chip" data-home-bimo="pending">Pending (${pendingMine})</button>` : ''}
+            </div>
+            <div id="homeBimoExtra" class="ut-bimo-extra"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured / Category Products Grid -->
+      <section class="ut-section" id="featuredSection">
+        <div class="ut-section-head">
+          <h2>${heading}</h2>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            ${term ? `<button type="button" class="ut-view-all" id="clearSearchBtn">RESET CARI</button>` : ''}
+            <button type="button" class="ut-view-all" id="toggleViewAllBtn">
+              ${showAll ? `SHOW LESS` : `VIEW ALL (${sorted.length}) →`}
+            </button>
+          </div>
+        </div>
+
+        <div class="ut-grid-4">
+          ${displayList.length ? displayList.map((p) => {
+            const stokList = Store.getStokListProduk(p.produk_id).filter((s) => s.jumlah_stok > 0);
+            const canBuy = p.status_produk === 'TERSEDIA' && stokList.length > 0;
+            const totalStok = stokList.reduce((acc, s) => acc + Number(s.jumlah_stok), 0);
+            return `
+              <article class="ut-card">
+                <div class="ut-card-img-wrap" data-open-detail="${p.produk_id}">
+                  <img
+                    src="${UI.getProductImageUrl(p.kode_qr)}"
+                    alt="${esc(p.nama_produk)}"
+                    class="ut-card-img"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='img/products/placeholder.svg';"
+                  />
+                  ${!canBuy ? '<span class="ut-sold-tag">SOLD OUT</span>' : ''}
                 </div>
-              </div>
-
-              <div>
-                <h3 class="product-title product-title-link" data-open-detail="${p.produk_id}">${esc(p.nama_produk)}</h3>
-                <div class="muted-text" style="margin-top:2px">${esc(kat ? kat.nama_kategori : '-')}</div>
-              </div>
-
-              <div class="product-meta">
-                <span>Ukuran: <strong>${esc(p.ukuran)}</strong></span>
-                <span>${esc(p.kondisi)}</span>
-                <span>${mitra ? `Titipan: ${esc(mitra.nama)}` : 'Stok Milik Toko'}</span>
-              </div>
-
-              <div class="stock-pills">
-                ${stokList.length
-                  ? stokList.map((s) => `<span class="stock-pill">${esc(s.lokasi ? s.lokasi.nama_lokasi : '')}: ${s.jumlah_stok}</span>`).join('')
-                  : '<span class="stock-pill empty">Stok habis di semua lokasi</span>'}
-              </div>
-
-              <div class="product-price-row">
-                <span class="price">${formatRp(p.harga_jual)}</span>
-                ${canBuy ? `
-                  <div style="display:flex;gap:6px;align-items:center">
-                    ${stokList.length > 1 ? `
-                      <select class="select-input" style="padding:5px 8px;font-size:12px;max-width:140px" data-loc-for="${p.produk_id}">
-                        ${stokList.map((s) => `<option value="${s.lokasi_id}">${esc(s.lokasi.nama_lokasi)} (${s.jumlah_stok})</option>`).join('')}
-                      </select>
-                    ` : ''}
-                    <button class="btn btn-primary btn-sm" data-add-online="${p.produk_id}" data-default-loc="${stokList[0].lokasi_id}">
-                      + Keranjang
+                <div class="ut-card-body">
+                  <h3 class="ut-card-title" data-open-detail="${p.produk_id}">${esc(p.nama_produk)}</h3>
+                  <div class="ut-card-meta">${esc(p.kondisi)} &bull; Size ${esc(p.ukuran)}${canBuy ? ` &bull; Stok ${totalStok}` : ''}</div>
+                  <div class="ut-card-price">${formatRp(p.harga_jual)}</div>
+                  ${canBuy ? `
+                    <button type="button" class="ut-add-btn" data-add-online="${p.produk_id}" data-default-loc="${stokList[0].lokasi_id}">
+                      <span>ADD TO CART</span>
+                      ${cartIconSvg}
                     </button>
-                  </div>
-                ` : '<button class="btn btn-outline btn-sm" disabled>Sudah Terjual</button>'}
-              </div>
-            </article>
-          `;
-        }).join('') : '<div class="card empty-state" style="grid-column:1/-1">Tidak ada produk yang sesuai filter.</div>'}
-      </div>
+                  ` : `
+                    <button type="button" class="ut-add-btn sold" disabled>SOLD OUT</button>
+                  `}
+                </div>
+              </article>
+            `;
+          }).join('') : `
+            <div class="card empty-state" style="grid-column:1/-1">
+              <p><strong>Produk tidak ditemukan.</strong></p>
+              <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px" id="resetFilterEmptyBtn">Tampilkan Semua Produk</button>
+            </div>
+          `}
+        </div>
+      </section>
     `;
 
-    document.getElementById('viewQ4Btn').addEventListener('click', () => Features.openSqlExplorerModal('q4'));
-    document.getElementById('sfSearch').addEventListener('input', (e) => {
-      state.storeFilter.search = e.target.value;
-      renderStorefront(container);
-      const inp = document.getElementById('sfSearch');
-      inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
+    document.getElementById('heroCtaBtn').addEventListener('click', () => {
+      if (slide.target === 'ALL') {
+        state.storeShowAll = true;
+        state.storeFilter.kategoriId = 'ALL';
+        renderStorefront(container);
+        document.getElementById('featuredSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        UI.navigateToCategory(slide.target);
+      }
     });
-    document.getElementById('sfKategori').addEventListener('change', (e) => {
-      state.storeFilter.kategoriId = e.target.value;
+
+    document.getElementById('heroBimoWaveBtn').addEventListener('click', () => {
+      const strip = document.getElementById('homeBimoStrip');
+      const bimo = document.getElementById('homeBimoBtn');
+      if (strip) strip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { if (bimo) bimo.click(); }, 350);
+    });
+
+    const goSlide = (idx) => {
+      state.heroSlide = (idx + HERO_SLIDES.length) % HERO_SLIDES.length;
+      clearInterval(heroAutoTimer);
+      heroAutoTimer = null;
+      renderStorefront(container);
+    };
+
+    document.getElementById('heroPrevBtn').addEventListener('click', () => goSlide(slideIdx - 1));
+    document.getElementById('heroNextBtn').addEventListener('click', () => goSlide(slideIdx + 1));
+
+    container.querySelectorAll('[data-hero-dot]').forEach((dot) => {
+      dot.addEventListener('click', () => goSlide(Number(dot.dataset.heroDot)));
+    });
+
+    // Parallax mouse move + scroll depth on wrapper (never overrides CSS Ken Burns on .ut-hero-bg!)
+    const heroEl = document.getElementById('utHero');
+    const heroBgWrap = document.getElementById('utHeroBgWrap');
+    const heroCopy = document.getElementById('utHeroCopy');
+    const heroSpot = document.getElementById('utHeroSpotlight');
+    let heroPaused = false;
+    let mouseDx = 0;
+    let mouseDy = 0;
+
+    const applyHeroTransform = () => {
+      if (!heroEl || !heroBgWrap) return;
+      const sy = Math.min(window.scrollY || 0, 700);
+      const scrollYOffset = sy * 0.24;
+      const scrollScale = 1 + (sy / 700) * 0.06;
+      heroBgWrap.style.transform = `translate3d(${-mouseDx * 16}px, ${-mouseDy * 10 + scrollYOffset}px, 0) scale(${scrollScale})`;
+      if (heroCopy) {
+        heroCopy.style.transform = `translate3d(${mouseDx * 8}px, ${mouseDy * 5 - sy * 0.08}px, 0)`;
+        heroCopy.style.opacity = String(Math.max(0.25, 1 - sy / 620));
+      }
+    };
+
+    if (heroEl && heroBgWrap && heroSpot) {
+      heroEl.addEventListener('mousemove', (e) => {
+        const rect = heroEl.getBoundingClientRect();
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        mouseDx = (px - 0.5) * 2;
+        mouseDy = (py - 0.5) * 2;
+        applyHeroTransform();
+        heroSpot.style.background = `radial-gradient(460px circle at ${px * 100}% ${py * 100}%, rgba(224, 168, 118, 0.24), transparent 62%)`;
+      });
+      heroEl.addEventListener('mouseenter', () => { heroPaused = true; heroEl.classList.add('paused'); });
+      heroEl.addEventListener('mouseleave', () => {
+        heroPaused = false;
+        mouseDx = 0;
+        mouseDy = 0;
+        heroEl.classList.remove('paused');
+        applyHeroTransform();
+        heroSpot.style.background = '';
+      });
+    }
+
+    // Bind single scroll handler (cleaned up automatically when heroEl is detached)
+    if (global.__thHeroScrollHandler) {
+      window.removeEventListener('scroll', global.__thHeroScrollHandler);
+    }
+    global.__thHeroScrollHandler = () => {
+      if (document.getElementById('utHero')) applyHeroTransform();
+    };
+    window.addEventListener('scroll', global.__thHeroScrollHandler, { passive: true });
+
+    // Auto-advance hero slide every 6.5s (pauses on hover or when leaving storefront)
+    clearInterval(heroAutoTimer);
+    heroAutoTimer = setInterval(() => {
+      if (heroPaused || state.activeView !== 'storefront' || !document.getElementById('utHero')) return;
+      state.heroSlide = (Number(state.heroSlide || 0) + 1) % HERO_SLIDES.length;
+      renderStorefront(container);
+    }, 6500);
+
+    document.getElementById('toggleViewAllBtn').addEventListener('click', () => {
+      state.storeShowAll = !showAll;
       renderStorefront(container);
     });
-    document.getElementById('sfLokasi').addEventListener('change', (e) => {
-      state.storeFilter.lokasiId = e.target.value;
-      renderStorefront(container);
-    });
-    document.getElementById('sfStatus').addEventListener('change', (e) => {
-      state.storeFilter.onlyAvailable = e.target.value === '1';
-      renderStorefront(container);
+
+    const clearSearch = document.getElementById('clearSearchBtn');
+    if (clearSearch) {
+      clearSearch.addEventListener('click', () => {
+        state.storeFilter.search = '';
+        renderStorefront(container);
+      });
+    }
+
+    const resetEmpty = document.getElementById('resetFilterEmptyBtn');
+    if (resetEmpty) {
+      resetEmpty.addEventListener('click', () => UI.navigateToCategory('ALL'));
+    }
+
+    container.querySelectorAll('[data-open-detail]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (typeof Features.openProductDetail === 'function') {
+          Features.openProductDetail(Number(el.dataset.openDetail), false);
+        }
+      });
     });
 
     container.querySelectorAll('[data-add-online]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const produkId = Number(btn.dataset.addOnline);
-        const sel = container.querySelector(`[data-loc-for="${produkId}"]`);
-        const lokasiId = sel ? Number(sel.value) : Number(btn.dataset.defaultLoc);
-        addToOnlineCart(produkId, lokasiId);
+        addToOnlineCart(Number(btn.dataset.addOnline), Number(btn.dataset.defaultLoc));
       });
     });
 
-    container.querySelectorAll('[data-open-qr-modal]').forEach((btn) => {
-      btn.addEventListener('click', () => Features.openProductQrModal(Number(btn.dataset.openQrModal)));
-    });
-    container.querySelectorAll('[data-open-detail]').forEach((el) => {
-      el.addEventListener('click', () => Features.openProductDetail(Number(el.dataset.openDetail), false));
+    // ===== Interaktivitas Bimo langsung di Storefront Utama =====
+    const bimoBtn = document.getElementById('homeBimoBtn');
+    const bimoMsg = document.getElementById('homeBimoMsg');
+    const bimoExtra = document.getElementById('homeBimoExtra');
+    const bimoStrip = document.getElementById('homeBimoStrip');
+
+    const triggerAwBounce = () => {
+      if (global.ThriftHubMascot) {
+        global.ThriftHubMascot.playAwSound();
+        global.ThriftHubMascot.showPopTag(bimoBtn, 'AW!');
+      }
+      if (bimoBtn) {
+        bimoBtn.classList.remove('bimo-bounce');
+        void bimoBtn.offsetWidth;
+        bimoBtn.classList.add('bimo-bounce');
+      }
+    };
+
+    if (bimoStrip && bimoBtn) {
+      bimoStrip.addEventListener('mousemove', (e) => {
+        const rect = bimoBtn.getBoundingClientRect();
+        const nx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / 240));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / 180));
+        const svg = bimoBtn.querySelector('svg');
+        if (svg) svg.style.transform = `translate(${nx * 5}px, ${ny * 3}px) rotate(${nx * 5}deg)`;
+      });
+      bimoStrip.addEventListener('mouseleave', () => {
+        const svg = bimoBtn.querySelector('svg');
+        if (svg) svg.style.transform = '';
+      });
+      bimoBtn.addEventListener('click', () => {
+        triggerAwBounce();
+        const msgs = [
+          `AW! Ada <strong>${newestItems.length} drop terbaru</strong> masuk minggu ini — cek tombol <strong>Yang Baru</strong>.`,
+          `AW! Koleksi <strong>${shoesCount} sepatu retro</strong> lagi ready nih, sikat sebelum sold out!`,
+          `AW! Hoodie oversized + cargo olive + chunky sneakers = outfit skena fix ganteng.`,
+          `AW! Pelan-pelan pencetnya bro, nanti ku kasih rekomendasi kece.`
+        ];
+        bimoMsg.innerHTML = msgs[Math.floor(Math.random() * msgs.length)];
+      });
+    }
+
+    container.querySelectorAll('[data-home-bimo]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        container.querySelectorAll('[data-home-bimo]').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        triggerAwBounce();
+        const act = chip.dataset.homeBimo;
+        bimoExtra.innerHTML = '';
+
+        if (act === 'new') {
+          bimoMsg.innerHTML = `AW! Ini <strong>${newestItems.length} barang paling baru</strong> yang baru masuk katalog:`;
+          bimoExtra.innerHTML = `
+            <div class="ut-bimo-thumbs">
+              ${newestItems.map((p) => `
+                <button type="button" class="ut-bimo-item" data-bimo-detail="${p.produk_id}">
+                  <img src="${UI.getProductImageUrl(p.kode_qr)}" alt="${esc(p.nama_produk)}" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
+                  <span>
+                    <strong>${esc(p.nama_produk)}</strong>
+                    <small>${formatRp(p.harga_jual)}</small>
+                  </span>
+                </button>
+              `).join('')}
+            </div>`;
+          bimoExtra.querySelectorAll('[data-bimo-detail]').forEach((el) => {
+            el.addEventListener('click', () => Features.openProductDetail(Number(el.dataset.bimoDetail), false));
+          });
+        } else if (act === 'shoes') {
+          bimoMsg.innerHTML = `AW! Saat ini ada <strong>${shoesCount} sepatu</strong> siap pakai. Mau lihat semua koleksi sepatu?`;
+          bimoExtra.innerHTML = `<button type="button" class="btn btn-primary btn-sm" id="bimoGoShoesBtn">Lihat Semua Sepatu &rarr;</button>`;
+          document.getElementById('bimoGoShoesBtn').addEventListener('click', () => UI.navigateToCategory('6'));
+        } else if (act === 'pick') {
+          const avail = db.produk.filter((p) => p.status_produk === 'TERSEDIA' && Store.getTotalStokProduk(p.produk_id) > 0);
+          if (!avail.length) return;
+          const pick = avail[Math.floor(Math.random() * avail.length)];
+          const stokList = Store.getStokListProduk(pick.produk_id).filter((s) => s.jumlah_stok > 0);
+          bimoMsg.innerHTML = `AW! Bimo saranin ambil <strong>${esc(pick.nama_produk)}</strong> (${formatRp(pick.harga_jual)})!`;
+          bimoExtra.innerHTML = `
+            <div class="bimo-pick-card">
+              <img src="${UI.getProductImageUrl(pick.kode_qr)}" alt="${esc(pick.nama_produk)}" class="mini-thumb" style="width:48px;height:48px" onerror="this.onerror=null;this.src='img/products/placeholder.svg';" />
+              <div style="flex:1;min-width:140px">
+                <div style="font-weight:700">${esc(pick.nama_produk)}</div>
+                <div class="muted-text" style="font-size:11px">Size ${esc(pick.ukuran)} &bull; ${esc(pick.kondisi)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="bimoPickAddBtn">+ Add to Cart</button>
+            </div>`;
+          document.getElementById('bimoPickAddBtn').addEventListener('click', () => addToOnlineCart(pick.produk_id, stokList[0].lokasi_id));
+        } else if (act === 'pending') {
+          bimoMsg.innerHTML = `AW! Ada <strong>${pendingMine} pesanan</strong> belum dibayar. Klik untuk lanjut bayar pakai QRIS atau Bank!`;
+          bimoExtra.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="bimoGoOrdersBtn">Cek Pesanan Pending &rarr;</button>`;
+          document.getElementById('bimoGoOrdersBtn').addEventListener('click', () => {
+            state.activeView = 'pos';
+            state.trxFilter.status = 'PENDING';
+            UI.renderAll();
+          });
+        }
+      });
     });
   }
 
+  function stopHeroAuto() {
+    if (heroAutoTimer) {
+      clearInterval(heroAutoTimer);
+      heroAutoTimer = null;
+    }
+    if (global.__thHeroScrollHandler) {
+      window.removeEventListener('scroll', global.__thHeroScrollHandler);
+      global.__thHeroScrollHandler = null;
+    }
+  }
+
   Features.storefront = renderStorefront;
-  Features.addToOnlineCart = addToOnlineCart;
   Features.renderCartDrawer = renderCartDrawer;
+  Features.addToOnlineCart = addToOnlineCart;
+  Features.stopHeroAuto = stopHeroAuto;
 })(window);

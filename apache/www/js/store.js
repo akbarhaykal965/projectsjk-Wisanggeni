@@ -15,7 +15,8 @@
     transaksi: [],
     detail_transaksi: [],
     mutasi_stok: [],
-    bagi_hasil: []
+    bagi_hasil: [],
+    pembayaran: []
   };
 
   let db = JSON.parse(JSON.stringify(EMPTY_DB));
@@ -102,6 +103,31 @@
     return data.result;
   }
 
+  async function uploadProductPhoto(produkId, file) {
+    const fd = new FormData();
+    fd.append('produk_id', String(produkId));
+    fd.append('foto', file);
+    const headers = { 'Accept': 'application/json' };
+    if (csrfToken) headers['X-CSRF-Token'] = csrfToken;
+    const res = await fetch('api/upload_foto.php', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers,
+      body: fd
+    });
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (_err) {
+      throw new Error(`Respons upload tidak valid (HTTP ${res.status}).`);
+    }
+    if (!res.ok || data.status === 'error') {
+      throw new Error(data.message || `Gagal mengunggah foto (HTTP ${res.status}).`);
+    }
+    await syncFromServer();
+    return data;
+  }
+
   function resetDb() {
     return syncFromServer();
   }
@@ -132,6 +158,10 @@
   function findKonsinyasi(konsinyasi_id) {
     if (konsinyasi_id == null) return null;
     return db.konsinyasi.find((k) => k.konsinyasi_id === Number(konsinyasi_id)) || null;
+  }
+
+  function findPembayaranByTransaksi(transaksi_id) {
+    return (db.pembayaran || []).find((p) => p.transaksi_id === Number(transaksi_id)) || null;
   }
 
   function findProduk(produk_id) {
@@ -259,18 +289,22 @@
         const pembeli = findPengguna(t.pembeli_id);
         const kasir = findPengguna(t.kasir_id);
         const lokasi = findLokasi(t.lokasi_id);
+        const pay = findPembayaranByTransaksi(t.transaksi_id);
         return {
           transaksi_id: t.transaksi_id,
           kode_transaksi: t.kode_transaksi,
           tanggal_transaksi: t.tanggal_transaksi,
           kanal: t.kanal,
           pembeli_id: t.pembeli_id,
-          nama_pembeli: pembeli ? pembeli.nama : 'Walk-In Customer',
+          nama_pembeli: pembeli ? pembeli.nama : 'Pembeli Langsung',
           nama_kasir: kasir ? kasir.nama : '-',
           lokasi_id: t.lokasi_id,
           nama_lokasi: lokasi ? lokasi.nama_lokasi : '-',
           total_harga: t.total_harga,
-          status_pembayaran: t.status_pembayaran
+          status_pembayaran: t.status_pembayaran,
+          metode_pembayaran: pay ? pay.metode : null,
+          channel_pembayaran: pay ? pay.channel : null,
+          nomor_referensi: pay ? pay.nomor_referensi : null
         };
       })
       .sort((a, b) => b.tanggal_transaksi.localeCompare(a.tanggal_transaksi));
@@ -305,8 +339,16 @@
     return postMutation('createTransaksi', payload);
   }
 
-  function markTransaksiLunas(transaksi_id) {
-    return postMutation('markTransaksiLunas', { transaksi_id });
+  function markTransaksiLunas(transaksi_id, extra = {}) {
+    return postMutation('markTransaksiLunas', Object.assign({ transaksi_id }, extra));
+  }
+
+  function cancelTransaksi(transaksi_id) {
+    return postMutation('cancelTransaksi', { transaksi_id });
+  }
+
+  function updateUserRole(pengguna_id, peran_id) {
+    return postMutation('updateUserRole', { pengguna_id, peran_id });
   }
 
   function createMutasiStok(payload) {
@@ -365,11 +407,13 @@
     getCsrfToken,
     getDb,
     resetDb,
+    uploadProductPhoto,
     findPeran,
     findPengguna,
     findKategori,
     findLokasi,
     findKonsinyasi,
+    findPembayaranByTransaksi,
     findProduk,
     extractQrCode,
     findProdukByQr,
@@ -384,6 +428,8 @@
     runQuery6,
     createTransaksi,
     markTransaksiLunas,
+    cancelTransaksi,
+    updateUserRole,
     createMutasiStok,
     addProduk,
     applyDeadStockDiscount,

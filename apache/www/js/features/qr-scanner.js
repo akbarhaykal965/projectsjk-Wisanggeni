@@ -266,7 +266,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">Pengaturan &amp; Cetak Label QR</h2>
-              <p class="card-subtitle">Setiap produk memiliki label QR unik sesuai kolom <code>produk.kode_qr</code></p>
+              <p class="card-subtitle">Setiap barang memiliki kode QR unik yang bisa dicetak atau di-scan</p>
             </div>
           </div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
@@ -464,9 +464,17 @@
             <span class="price">${formatRp(prod.harga_jual)}</span>
           </div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
-            <div>
-              <h2 style="font-family:var(--font-serif);font-size:24px;line-height:1.25">${esc(prod.nama_produk)}</h2>
-              <p class="muted-text" style="margin-top:4px">Kategori: <strong>${esc(kat ? kat.nama_kategori : '-')}</strong></p>
+            <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
+              <img
+                src="${UI.getProductImageUrl(prod.kode_qr)}"
+                alt="${esc(prod.nama_produk)}"
+                style="width:168px;height:168px;object-fit:cover;border-radius:4px;border:1px solid var(--border);background:#141414;flex-shrink:0"
+                onerror="this.onerror=null;this.src='img/products/placeholder.svg';"
+              />
+              <div style="flex:1;min-width:200px">
+                <h2 style="font-family:var(--font-serif);font-size:26px;line-height:1.15;letter-spacing:0.02em;text-transform:uppercase">${esc(prod.nama_produk)}</h2>
+                <p class="muted-text" style="margin-top:6px">Kategori: <strong>${esc(kat ? kat.nama_kategori : '-')}</strong></p>
+              </div>
             </div>
 
             <div class="grid-2" style="gap:10px">
@@ -478,13 +486,13 @@
               <div class="card" style="padding:12px">
                 <div class="summary-line"><span class="muted-text">Kepemilikan</span><strong>${mitra ? 'Konsinyasi Mitra' : 'Stok Milik Toko'}</strong></div>
                 <div class="summary-line"><span class="muted-text">Mitra</span><span>${mitra ? esc(mitra.nama) : '-'}</span></div>
-                <div class="summary-line"><span class="muted-text">Komisi Toko</span><span>${ks ? `${Number(ks.persen_komisi_toko).toFixed(2)}%` : '-'}</span></div>
+                ${UI.getActiveRoleName() !== 'PEMBELI' ? `<div class="summary-line"><span class="muted-text">Komisi Toko</span><span>${ks ? `${Number(ks.persen_komisi_toko).toFixed(2)}%` : '-'}</span></div>` : ''}
               </div>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">Ketersediaan Stok per Cabang / Gudang (<code>stok_produk</code>)</h3>
+                <h3 class="card-title">Ketersediaan Stok per Cabang</h3>
               </div>
               <div class="table-wrap">
                 <table>
@@ -547,7 +555,7 @@
       <div class="grid-2 no-print">
         <section class="card">
           <div class="card-header">
-            <h3 class="card-title">Jejak Mutasi Produk (<code>mutasi_stok</code>)</h3>
+            <h3 class="card-title">Riwayat Pindah Barang</h3>
           </div>
           <div class="table-wrap">
             <table>
@@ -577,7 +585,7 @@
 
         <section class="card">
           <div class="card-header">
-            <h3 class="card-title">Riwayat Penjualan Produk (<code>detail_transaksi</code>)</h3>
+            <h3 class="card-title">Riwayat Penjualan Produk</h3>
           </div>
           <div class="table-wrap">
             <table>

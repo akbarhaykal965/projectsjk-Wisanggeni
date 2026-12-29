@@ -45,7 +45,7 @@ try {
     $body = readJsonBody();
 
     if ($action === 'login') {
-        $email = trim((string) ($body['email'] ?? ''));
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
         $password = (string) ($body['password'] ?? '');
 
         if ($email === '' || $password === '') {
@@ -94,6 +94,9 @@ try {
 
         if ($nama === '' || $email === '' || $password === '') {
             jsonResponse(['status' => 'error', 'message' => 'Nama, email, dan password wajib diisi.'], 422);
+        }
+        if (mb_strlen($nama) < 2 || mb_strlen($nama) > 100) {
+            jsonResponse(['status' => 'error', 'message' => 'Nama lengkap harus antara 2 sampai 100 karakter.'], 422);
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             jsonResponse(['status' => 'error', 'message' => 'Format email tidak valid.'], 422);

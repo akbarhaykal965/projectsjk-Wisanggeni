@@ -28,9 +28,8 @@ Seluruh container berkomunikasi menggunakan **nama service/container** (`dbserve
 
 | Endpoint | HTTP Status | Keterangan |
 | --- | ---: | --- |
-| `http://localhost:8080/index.html` | 200 | Halaman utama ThriftHub |
-| `http://localhost:8080/auth.php` | 200 | Login PHP Native (Sesi + CSRF) |
-| `http://localhost:8080/produk_crud.php` | 200 | CRUD produk (baca/tulis DB via PDO) |
+| `http://localhost:8080/index.html` | 200 | Aplikasi utama ThriftHub (Login, Belanja, Pembayaran, POS, Stok) |
+| `http://localhost:8080/auth.php` | 200 | Halaman login alternatif (Sesi + CSRF) |
 | `http://localhost:8080/api/produk.php` | 200 | REST API JSON produk (`"status": "ok"`, 8 produk) |
 | `http://localhost:8080/cek-db.php` | 200 | `Koneksi ke MariaDB BERHASIL` (`Database: thrifthub`) |
 

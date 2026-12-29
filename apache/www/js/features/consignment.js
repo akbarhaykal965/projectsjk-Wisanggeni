@@ -49,10 +49,9 @@
       <section class="card">
         <div class="card-header">
           <div>
-            <h2 class="card-title">Mitra Memenuhi Ambang Pencairan &ge; Rp100.000 (Query 3)</h2>
-            <p class="card-subtitle">Agregasi <code>pengguna &rarr; konsinyasi &rarr; bagi_hasil</code> dengan <code>status_pencairan = 'BELUM_CAIR'</code></p>
+            <h2 class="card-title">Mitra Siap Dicairkan (&ge; Rp100.000)</h2>
+            <p class="card-subtitle">Total hasil penjualan titipan yang belum dibayarkan ke mitra</p>
           </div>
-          <button class="btn btn-outline btn-sm" id="btnViewQ3">Lihat SQL</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -61,7 +60,7 @@
                 <th>Nama Mitra</th>
                 <th class="text-right">Jumlah Item Terjual</th>
                 <th class="text-right">Total Omzet</th>
-                <th class="text-right">Total Hak Mitra (BELUM_CAIR)</th>
+                <th class="text-right">Hak Mitra Belum Cair</th>
                 ${!isMitraRole ? '<th>Aksi</th>' : ''}
               </tr>
             </thead>
@@ -90,7 +89,7 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Kontrak Titip Jual (<code>konsinyasi</code>)</h2>
+              <h2 class="card-title">Daftar Kontrak Titip Jual</h2>
               <p class="card-subtitle">Daftar batch titipan dan persentase komisi toko</p>
             </div>
           </div>
@@ -145,14 +144,18 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Buku Besar Bagi Hasil (<code>bagi_hasil</code>)</h2>
+              <h2 class="card-title">Rincian Bagi Hasil Mitra</h2>
               <p class="card-subtitle">Rincian komisi per transaksi penjualan barang konsinyasi</p>
             </div>
-            <select id="bhFilterSelect" class="select-input" style="width:auto">
-              <option value="ALL" ${state.bagiHasilFilter === 'ALL' ? 'selected' : ''}>Semua Status</option>
-              <option value="BELUM_CAIR" ${state.bagiHasilFilter === 'BELUM_CAIR' ? 'selected' : ''}>BELUM_CAIR</option>
-              <option value="SUDAH_CAIR" ${state.bagiHasilFilter === 'SUDAH_CAIR' ? 'selected' : ''}>SUDAH_CAIR</option>
-            </select>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="bhFilterSelect" class="select-input" style="width:auto">
+                <option value="ALL" ${state.bagiHasilFilter === 'ALL' ? 'selected' : ''}>Semua Status</option>
+                <option value="BELUM_CAIR" ${state.bagiHasilFilter === 'BELUM_CAIR' ? 'selected' : ''}>Belum Cair</option>
+                <option value="SUDAH_CAIR" ${state.bagiHasilFilter === 'SUDAH_CAIR' ? 'selected' : ''}>Sudah Cair</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" id="exportBhCsvBtn">Export CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" id="printBhBtn">Cetak</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -192,11 +195,51 @@
       </div>
     `;
 
-    document.getElementById('btnViewQ3').addEventListener('click', () => Features.openSqlExplorerModal('q3'));
     document.getElementById('bhFilterSelect').addEventListener('change', (e) => {
       state.bagiHasilFilter = e.target.value;
       renderConsignment(container);
     });
+
+    const expBhBtn = document.getElementById('exportBhCsvBtn');
+    if (expBhBtn) {
+      expBhBtn.addEventListener('click', () => {
+        UI.downloadCsv(
+          `thrifthub-bagi-hasil-${new Date().toISOString().slice(0, 10)}.csv`,
+          ['Kode Transaksi', 'Tanggal', 'Produk', 'Mitra', 'Nominal Jual', 'Bagian Toko', 'Hak Mitra', 'Status'],
+          bhRows.map((b) => [
+            b.trx ? b.trx.kode_transaksi : '-',
+            b.tanggal_hitung,
+            b.prod ? b.prod.nama_produk : '-',
+            b.mitra ? b.mitra.nama : '-',
+            b.nominal_jual,
+            b.bagian_toko,
+            b.bagian_mitra,
+            b.status_pencairan
+          ])
+        );
+        showToast('Rekap bagi hasil mitra berhasil diunduh (CSV).');
+      });
+    }
+    const prBhBtn = document.getElementById('printBhBtn');
+    if (prBhBtn) {
+      prBhBtn.addEventListener('click', () => {
+        UI.printReport(
+          'Laporan Bagi Hasil Mitra Konsinyasi',
+          `Filter Status: ${state.bagiHasilFilter}`,
+          ['Kode Trx', 'Tanggal', 'Produk', 'Mitra', 'Jual', 'Toko', 'Hak Mitra', 'Status'],
+          bhRows.map((b) => [
+            b.trx ? b.trx.kode_transaksi : '-',
+            b.tanggal_hitung,
+            b.prod ? b.prod.nama_produk : '-',
+            b.mitra ? b.mitra.nama : '-',
+            formatRp(b.nominal_jual),
+            formatRp(b.bagian_toko),
+            formatRp(b.bagian_mitra),
+            b.status_pencairan
+          ])
+        );
+      });
+    }
 
     if (!isMitraRole) {
       container.querySelectorAll('[data-cair-mitra]').forEach((btn) => {

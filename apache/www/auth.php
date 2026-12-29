@@ -115,7 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login — ThriftHub</title>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230c0c0c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Impact,sans-serif' font-size='34' fill='%23f2efe9'%3ETH%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=19" />
 </head>
 <body style="min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;">
   <div class="card" style="padding: 1.75rem; width: 100%; max-width: 440px;">
@@ -123,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <div class="brand-mark" aria-hidden="true">TH</div>
       <div>
         <h1 style="margin: 0; font-size: 1.35rem;">ThriftHub</h1>
-        <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">Autentikasi MariaDB (<code>thrifthub.pengguna</code>)</p>
+        <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">Masuk atau daftar akun ThriftHub</p>
       </div>
     </div>
 
@@ -131,7 +133,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p>Sudah login sebagai <strong><?= e($_SESSION['user']['nama']) ?></strong> (<code><?= e($_SESSION['user']['nama_peran']) ?></code>).</p>
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
         <a class="btn btn-primary btn-sm" href="index.html">Buka Aplikasi ThriftHub</a>
-        <a class="btn btn-outline btn-sm" href="produk_crud.php">CRUD Produk</a>
         <a class="btn btn-ghost btn-sm" href="auth.php?action=logout">Logout</a>
       </div>
     <?php else: ?>
@@ -173,5 +174,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </form>
     <?php endif; ?>
   </div>
+  <script defer src="js/bg-motion.js?v=16"></script>
 </body>
 </html>

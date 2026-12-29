@@ -3,141 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ThriftHub — Omnichannel Thrift Store &amp; Konsinyasi | Kelompok Wisanggeni</title>
+  <title>ThriftHub — Streetwear Thrift &amp; Curated Finds | Wisanggeni</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230c0c0c'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Impact,sans-serif' font-size='34' fill='%23f2efe9'%3ETH%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=19" />
 </head>
 <body>
-  <!-- Real Login / Register Gate (MariaDB + PHP Session) -->
-  <div id="authGate" style="min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;">
-    <div class="card" style="width: 100%; max-width: 440px; padding: 1.75rem;">
-      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.1rem;">
-        <div class="brand-mark" aria-hidden="true">TH</div>
-        <div>
-          <h1 style="margin: 0; font-size: 1.35rem;">ThriftHub</h1>
-          <p style="margin: 0; font-size: 0.85rem; opacity: 0.75;">Terhubung langsung ke MariaDB (<code>thrifthub</code>)</p>
+  <!-- Login / Register Gate (Streetwear Photo Hero + Animated Mascot Bimo) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-stage">
+      <section class="auth-hero" id="authHero">
+        <div class="auth-hero-bg" id="authHeroBg"></div>
+        <div class="auth-hero-scrim"></div>
+        <div class="auth-hero-spotlight" id="authHeroSpotlight"></div>
+        <div class="auth-hero-content" id="authHeroContent">
+          <div class="auth-eyebrow">
+            <span class="status-dot"></span>
+            <span>Wisanggeni &bull; Real Thrift.</span>
+          </div>
+          <h1 class="auth-headline">
+            BUILT IN THE CITY.<br /><span>READY TO THRIFT.</span>
+          </h1>
+          <p class="auth-lead">
+            Outerwear vintage, sepatu retro, dan aksesoris pilihan dengan stok live &amp; pembayaran instan QRIS, Transfer Bank, hingga COD.
+          </p>
         </div>
-      </div>
 
-      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
-        <button type="button" class="btn btn-sm btn-primary" id="authTabLogin">Login</button>
-        <button type="button" class="btn btn-sm btn-outline" id="authTabRegister">Daftar Akun</button>
-      </div>
+        <div class="auth-hero-bottom">
+          <div class="auth-tags">
+            <span class="auth-tag">14+ Curated Pieces</span>
+            <span class="auth-tag">Shoes &amp; Accessories</span>
+            <span class="auth-tag">QRIS &amp; Transfer</span>
+          </div>
+          <div id="authHeroMascot" class="auth-mascot-slot" title="Klik Bimo! (AW!)"></div>
+        </div>
+      </section>
 
-      <div id="authErrorBox" style="display: none; padding: 0.75rem; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 0.9rem; font-size: 0.88rem;"></div>
+      <section class="auth-card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px;">
+          <div class="brand-mark" aria-hidden="true">TH</div>
+          <div>
+            <div style="font-family: var(--font-display); font-size: 22px; letter-spacing: 0.05em; text-transform: uppercase;">ThriftHub</div>
+            <p class="muted-text" style="font-size: 12px;">Masuk atau daftar akun belanja</p>
+          </div>
+        </div>
 
-      <form id="authLoginForm">
-        <div style="margin-bottom: 0.85rem;">
-          <label for="loginEmail">Email</label>
-          <input id="loginEmail" type="email" required class="select-input" style="margin-top: 0.25rem;" placeholder="zein@thrifthub.id" autocomplete="email" />
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <button type="button" class="btn btn-sm btn-primary" id="authTabLogin" style="flex: 1;">Login</button>
+          <button type="button" class="btn btn-sm btn-outline" id="authTabRegister" style="flex: 1;">Daftar Akun</button>
         </div>
-        <div style="margin-bottom: 1.1rem;">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" required class="select-input" style="margin-top: 0.25rem;" placeholder="Masukkan password" autocomplete="current-password" />
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Masuk</button>
-      </form>
 
-      <form id="authRegisterForm" style="display: none;">
-        <div style="margin-bottom: 0.8rem;">
-          <label for="regNama">Nama Lengkap</label>
-          <input id="regNama" type="text" required class="select-input" style="margin-top: 0.25rem;" placeholder="Nama lengkap" autocomplete="name" />
-        </div>
-        <div style="margin-bottom: 0.8rem;">
-          <label for="regEmail">Email</label>
-          <input id="regEmail" type="email" required class="select-input" style="margin-top: 0.25rem;" placeholder="nama@email.com" autocomplete="email" />
-        </div>
-        <div style="margin-bottom: 0.8rem;">
-          <label for="regNoHp">No. HP (opsional)</label>
-          <input id="regNoHp" type="text" class="select-input" style="margin-top: 0.25rem;" placeholder="08xxxxxxxxxx" autocomplete="tel" />
-        </div>
-        <div style="margin-bottom: 1.1rem;">
-          <label for="regPassword">Password (min. 6 karakter)</label>
-          <input id="regPassword" type="password" required minlength="6" class="select-input" style="margin-top: 0.25rem;" placeholder="Minimal 6 karakter" autocomplete="new-password" />
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" id="regSubmitBtn">Daftar &amp; Masuk</button>
-      </form>
+        <div id="authErrorBox" class="auth-error"></div>
 
-      <p class="muted-text" style="margin: 1rem 0 0; font-size: 0.8rem;">
-        Autentikasi menggunakan sesi PHP, CSRF protection, dan hash bcrypt di tabel <code>pengguna</code>.
-      </p>
+        <form id="authLoginForm">
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" required class="select-input" placeholder="zein@thrifthub.id" autocomplete="email" />
+          </div>
+          <div class="field" style="margin-bottom: 18px;">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" required class="select-input" placeholder="Masukkan password" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Masuk &rarr;</button>
+        </form>
+
+        <form id="authRegisterForm" style="display: none;">
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="regNama">Nama Lengkap</label>
+            <input id="regNama" type="text" required class="select-input" placeholder="Nama lengkap" autocomplete="name" />
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" type="email" required class="select-input" placeholder="nama@email.com" autocomplete="email" />
+          </div>
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="regNoHp">No. HP (opsional)</label>
+            <input id="regNoHp" type="text" class="select-input" placeholder="08xxxxxxxxxx" autocomplete="tel" />
+          </div>
+          <div class="field" style="margin-bottom: 16px;">
+            <label for="regPassword">Password (min. 6 karakter)</label>
+            <input id="regPassword" type="password" required minlength="6" class="select-input" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="regSubmitBtn">Daftar &amp; Masuk &rarr;</button>
+        </form>
+
+        <p class="muted-text" style="margin-top: 16px; font-size: 11.5px;">
+          Akun baru otomatis terdaftar sebagai <strong>Pembeli</strong>.
+        </p>
+      </section>
     </div>
   </div>
 
-  <div class="app-shell" id="appShell" style="display: none;">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">TH</div>
-        <div class="brand-copy">
-          <span class="brand-name">ThriftHub</span>
-          <span class="brand-sub">Wisanggeni Ops &amp; Store</span>
-        </div>
-        <button class="icon-btn mobile-close" id="closeSidebarBtn" aria-label="Tutup menu">&times;</button>
-      </div>
-
-      <div class="role-card">
-        <span class="role-label">Akun Aktif</span>
-        <div id="activeUserName" style="font-weight: 700; margin: 0.2rem 0 0.35rem;"></div>
-        <div class="role-badge-row" id="activeRoleBadge"></div>
-        <div style="display: flex; gap: 0.4rem; margin-top: 0.65rem;">
-          <a href="produk_crud.php" class="btn btn-outline btn-sm" id="crudLinkBtn" style="flex: 1; text-align: center;">CRUD PHP</a>
-          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" style="flex: 1;">Logout</button>
-        </div>
-      </div>
-
-      <nav class="nav-list" id="navList" aria-label="Navigasi utama"></nav>
-
-      <div class="sidebar-footer">
-        <div class="db-pill">
-          <span class="status-dot"></span>
-          <span>MariaDB: <code>thrifthub</code> (Live)</span>
-        </div>
-        <button class="btn btn-ghost btn-sm btn-full" id="refreshDataBtn" title="Muat ulang data terbaru dari MariaDB">
-          Muat Ulang Data DB
+  <!-- Storefront Shell (Clean Top Navbar — Urban Threads Style) -->
+  <div class="store-shell" id="appShell" style="display: none;">
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <button type="button" class="nav-brand" id="navLogoBtn" aria-label="Beranda ThriftHub">
+          <span class="nav-brand-mark">TH</span>
+          <span class="nav-brand-text">THRIFT<br />HUB</span>
         </button>
-      </div>
-    </aside>
 
-    <!-- Main Workspace -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" aria-label="Buka menu">&#9776;</button>
-          <div>
-            <h1 class="page-title" id="pageTitle">Dashboard</h1>
-            <p class="page-subtitle" id="pageSubtitle">Ringkasan operasional omnichannel ThriftHub</p>
+        <nav class="site-nav-links" id="topNavLinks" aria-label="Kategori produk">
+          <button type="button" class="top-link active" data-cat-nav="ALL">New Arrivals</button>
+          <button type="button" class="top-link" data-cat-nav="1">Outerwear</button>
+          <button type="button" class="top-link" data-cat-nav="TOPS">Tops</button>
+          <button type="button" class="top-link" data-cat-nav="4">Bottoms</button>
+          <button type="button" class="top-link" data-cat-nav="6">Shoes</button>
+          <button type="button" class="top-link" data-cat-nav="5">Accessories</button>
+
+          <div class="nav-dropdown" id="opsDropdownWrap" style="display: none;">
+            <button type="button" class="top-link" id="opsDropdownBtn">Kelola ▾</button>
+            <div class="nav-menu" id="opsDropdownMenu"></div>
+          </div>
+        </nav>
+
+        <div class="site-nav-actions">
+          <button type="button" class="nav-icon-btn" id="toggleSearchBtn" title="Cari produk" aria-label="Cari produk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+
+          <div class="nav-dropdown">
+            <button type="button" class="nav-icon-btn" id="accountDropdownBtn" title="Akun &amp; Pesanan" aria-label="Akun">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </button>
+            <div class="nav-menu right" id="accountDropdownMenu">
+              <div class="nav-menu-head">
+                <div id="activeUserName" style="font-weight: 700; font-size: 13.5px;"></div>
+                <div id="activeRoleBadge" style="margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
+              </div>
+              <button type="button" class="nav-menu-item" id="accountDashItem" data-nav-view="dashboard" style="display: none;">Dashboard</button>
+              <button type="button" class="nav-menu-item" data-nav-view="pos">Pesanan Saya</button>
+              <button type="button" class="nav-menu-item" data-nav-view="qrStudio">Scan QR Produk</button>
+              <button type="button" class="nav-menu-item" id="refreshDataBtn">Segarkan Data</button>
+              <div class="nav-menu-sep"></div>
+              <button type="button" class="nav-menu-item danger" id="logoutBtn">Logout</button>
+            </div>
+          </div>
+
+          <button type="button" class="nav-icon-btn nav-bag-btn" id="openCartBtn" title="Keranjang Belanja" aria-label="Keranjang">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            <span class="nav-bag-badge" id="cartCountBadge">0</span>
+          </button>
+
+          <button type="button" class="nav-icon-btn mobile-nav-toggle" id="mobileNavBtn" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Slide-down Search Bar -->
+      <div class="nav-search-bar" id="navSearchBar">
+        <div class="nav-search-inner">
+          <input type="text" id="globalSearchInput" class="nav-search-input" placeholder="Cari jaket, hoodie, sepatu, topi, atau kode QR (mis. QR-TH-009)..." />
+          <button type="button" class="btn btn-primary btn-sm" id="globalSearchBtn">Cari</button>
+          <button type="button" class="icon-btn" id="closeSearchBtn" aria-label="Tutup pencarian">&times;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Banner Header (shown only on non-storefront subpages like Checkout / Kasir / Stok) -->
+    <div class="subpage-header" id="subpageHeader" style="display: none;">
+      <div class="subpage-header-inner">
+        <div>
+          <h1 class="page-title" id="pageTitle">Halaman</h1>
+          <p class="page-subtitle" id="pageSubtitle"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="backToShopBtn">&larr; Kembali ke Toko</button>
+      </div>
+    </div>
+
+    <main id="mainContent" class="store-main"></main>
+
+    <!-- Clean 4-column Storefront Footer -->
+    <footer class="site-footer no-print">
+      <div class="site-footer-inner">
+        <div>
+          <div class="footer-brand">THRIFTHUB</div>
+          <p class="muted-text" style="margin-top: 8px; max-width: 240px; line-height: 1.55;">
+            Kurasi thrift &amp; streetwear pilihan oleh Kelompok 7 Wisanggeni. Stok real-time, QR hang-tag unik, dan pembayaran praktis.
+          </p>
+        </div>
+        <div>
+          <div class="footer-heading">Shop</div>
+          <div class="footer-links">
+            <button type="button" data-cat-nav="ALL">New Arrivals</button>
+            <button type="button" data-cat-nav="1">Outerwear</button>
+            <button type="button" data-cat-nav="TOPS">Tops &amp; Hoodie</button>
+            <button type="button" data-cat-nav="6">Shoes</button>
+            <button type="button" data-cat-nav="5">Accessories</button>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button class="btn btn-forest btn-sm" id="openQrScanBtn">
-            Scan QR Produk
-          </button>
-          <button class="btn btn-outline btn-sm" id="openSqlModalBtn">
-            <span class="mono-tag">SQL</span> Explorer 03_query.sql
-          </button>
-          <button class="btn btn-primary btn-sm cart-trigger" id="openCartBtn">
-            Keranjang Online <span class="badge-count" id="cartCountBadge">0</span>
-          </button>
+        <div>
+          <div class="footer-heading">Layanan</div>
+          <div class="footer-links">
+            <button type="button" data-nav-view="pos">Pesanan Saya</button>
+            <button type="button" data-nav-view="qrStudio">Scan QR Barang</button>
+            <button type="button" id="footerCartLink">Keranjang Belanja</button>
+            <span class="footer-muted">QRIS &bull; Transfer Bank &bull; E-Wallet &bull; COD</span>
+          </div>
         </div>
-      </header>
-
-      <main class="content" id="mainContent"></main>
-    </div>
+        <div>
+          <div class="footer-heading">Kabar Drop Baru</div>
+          <p class="muted-text" style="margin-bottom: 10px;">Dapatkan info restock jaket, sepatu, &amp; aksesoris terbaru.</p>
+          <form class="footer-news-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" placeholder="Email kamu" required />
+            <button type="submit" aria-label="Daftar newsletter">&rarr;</button>
+          </form>
+        </div>
+      </div>
+      <div class="site-footer-bottom">
+        <span>&copy; 2026 ThriftHub — Kelompok 7 Wisanggeni.</span>
+        <span>Kurasi Streetwear &amp; Konsinyasi</span>
+      </div>
+    </footer>
   </div>
 
   <!-- Cart Drawer (Online Checkout) -->
   <div class="drawer-backdrop" id="cartBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang Belanja Online">
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang Belanja">
     <div class="drawer-header">
       <div>
-        <h2>Keranjang Checkout Online</h2>
-        <p class="muted-text">Kanal: <code>ONLINE</code> &bull; <code>kasir_id = NULL</code></p>
+        <h2>Keranjang</h2>
+        <p class="muted-text">Lanjutkan ke halaman pembayaran QRIS / Bank / E-Wallet</p>
       </div>
       <button class="icon-btn" id="closeCartBtn" aria-label="Tutup keranjang">&times;</button>
     </div>
@@ -158,18 +250,20 @@
   <!-- Toast Container -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script defer src="js/store.js?v=2"></script>
-  <script defer src="js/qr.js?v=2"></script>
-  <script defer src="js/core/ui.js?v=2"></script>
-  <script defer src="js/features/dashboard.js?v=2"></script>
-  <script defer src="js/features/storefront.js?v=2"></script>
-  <script defer src="js/features/pos.js?v=2"></script>
-  <script defer src="js/features/inventory.js?v=2"></script>
-  <script defer src="js/features/mutations.js?v=2"></script>
-  <script defer src="js/features/consignment.js?v=2"></script>
-  <script defer src="js/features/master.js?v=2"></script>
-  <script defer src="js/features/sql-explorer.js?v=2"></script>
-  <script defer src="js/features/qr-scanner.js?v=2"></script>
-  <script defer src="js/app.js?v=2"></script>
+  <script defer src="js/bg-motion.js?v=17"></script>
+  <script defer src="js/store.js?v=22"></script>
+  <script defer src="js/qr.js?v=10"></script>
+  <script defer src="js/mascot.js?v=20"></script>
+  <script defer src="js/core/ui.js?v=22"></script>
+  <script defer src="js/features/dashboard.js?v=22"></script>
+  <script defer src="js/features/checkout.js?v=10"></script>
+  <script defer src="js/features/storefront.js?v=20"></script>
+  <script defer src="js/features/pos.js?v=22"></script>
+  <script defer src="js/features/inventory.js?v=22"></script>
+  <script defer src="js/features/mutations.js?v=10"></script>
+  <script defer src="js/features/consignment.js?v=22"></script>
+  <script defer src="js/features/master.js?v=10"></script>
+  <script defer src="js/features/qr-scanner.js?v=21"></script>
+  <script defer src="js/app.js?v=21"></script>
 </body>
 </html>

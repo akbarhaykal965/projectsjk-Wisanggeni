@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#141414"/>
+  <rect x="28" y="28" width="344" height="344" fill="none" stroke="#262626" stroke-width="2"/>
+  <path d="M135 128 L168 112 Q200 132 232 112 L265 128 L296 172 L264 194 L244 168 L244 276 L156 276 L156 168 L136 194 L104 172 Z" fill="#1f1f1f" stroke="#555" stroke-width="3" stroke-linejoin="round"/>
+  <text x="200" y="328" text-anchor="middle" fill="#8f8b82" font-family="monospace" font-size="14" letter-spacing="4">THRIFTHUB</text>
+</svg>

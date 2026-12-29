@@ -162,7 +162,7 @@
       state.onlineStatusBayar = e.target.value;
     });
 
-    document.getElementById('checkoutOnlineBtn').addEventListener('click', () => {
+    document.getElementById('checkoutOnlineBtn').addEventListener('click', async () => {
       try {
         const groups = new Map();
         for (const item of state.onlineCart) {
@@ -171,7 +171,7 @@
         }
         const createdCodes = [];
         for (const [locId, items] of groups.entries()) {
-          const trx = Store.createTransaksi({
+          const trx = await Store.createTransaksi({
             kanal: 'ONLINE',
             lokasi_id: locId,
             pembeli_id: state.onlinePembeliId,

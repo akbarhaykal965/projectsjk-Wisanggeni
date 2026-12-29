@@ -106,10 +106,10 @@
 
     document.getElementById('btnViewQ6').addEventListener('click', () => Features.openSqlExplorerModal('q6'));
 
-    document.getElementById('mutasiForm').addEventListener('submit', (e) => {
+    document.getElementById('mutasiForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
-        Store.createMutasiStok({
+        await Store.createMutasiStok({
           produk_id: document.getElementById('mutProduk').value,
           lokasi_asal_id: document.getElementById('mutAsal').value || null,
           lokasi_tujuan_id: document.getElementById('mutTujuan').value,

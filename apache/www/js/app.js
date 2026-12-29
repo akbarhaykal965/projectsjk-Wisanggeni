@@ -1,5 +1,5 @@
 /**
- * Router Utama & Chrome Navigasi ThriftHub (Kelompok Wisanggeni)
+ * Router Utama, Autentikasi & Chrome Navigasi ThriftHub (Live MariaDB)
  */
 (function (global) {
   'use strict';
@@ -61,25 +61,50 @@
     }
   };
 
-  function renderUserSelector() {
-    const { state, esc, getActiveUser, getActiveRoleName } = UI;
-    const db = Store.getDb();
-    const select = document.getElementById('activeUserSelect');
-    select.innerHTML = db.pengguna
-      .map((u) => {
-        const peran = Store.findPeran(u.peran_id);
-        return `<option value="${u.pengguna_id}" ${u.pengguna_id === state.activeUserId ? 'selected' : ''}>
-          ${esc(u.nama)} (${esc(peran ? peran.nama_peran : '')})
-        </option>`;
-      })
-      .join('');
+  function showAuthGate(mode = 'login') {
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('authGate').style.display = 'grid';
+    switchAuthTab(mode);
+  }
 
-    const role = getActiveRoleName();
+  function showAppShell() {
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('appShell').style.display = '';
+  }
+
+  function setAuthError(msg) {
+    const box = document.getElementById('authErrorBox');
+    if (!msg) {
+      box.style.display = 'none';
+      box.textContent = '';
+    } else {
+      box.style.display = 'block';
+      box.textContent = msg;
+    }
+  }
+
+  function switchAuthTab(mode) {
+    const isReg = mode === 'register';
+    document.getElementById('authLoginForm').style.display = isReg ? 'none' : 'block';
+    document.getElementById('authRegisterForm').style.display = isReg ? 'block' : 'none';
+    document.getElementById('authTabLogin').className = `btn btn-sm ${isReg ? 'btn-outline' : 'btn-primary'}`;
+    document.getElementById('authTabRegister').className = `btn btn-sm ${isReg ? 'btn-primary' : 'btn-outline'}`;
+    setAuthError('');
+  }
+
+  function renderActiveUserCard() {
+    const { esc, getActiveUser, getActiveRoleName } = UI;
     const activeUser = getActiveUser();
+    const role = getActiveRoleName();
+    document.getElementById('activeUserName').textContent = activeUser ? activeUser.nama : '-';
     document.getElementById('activeRoleBadge').innerHTML = `
       <span class="badge badge-slate">${esc(role)}</span>
-      <span style="opacity:.8">${esc(activeUser.email)}</span>
+      <span style="opacity:.8">${esc(activeUser ? activeUser.email : '')}</span>
     `;
+    const crudBtn = document.getElementById('crudLinkBtn');
+    if (crudBtn) {
+      crudBtn.style.display = ['ADMIN', 'GUDANG', 'KASIR'].includes(role) ? '' : 'none';
+    }
   }
 
   function renderNav() {
@@ -154,7 +179,7 @@
   }
 
   function renderAll() {
-    renderUserSelector();
+    renderActiveUserCard();
     renderNav();
     updateHeaderAndBadges();
     renderMainContent();
@@ -176,26 +201,92 @@
     }
   }
 
-  function init() {
-    const { state, getActiveUser, getActiveRoleName, showToast, openCartDrawer, closeCartDrawer, closeModal, closeMobileSidebar } = UI;
+  async function enterAuthenticatedApp(user) {
+    const { state, showToast } = UI;
+    await Store.syncFromServer();
+    state.activeUserId = user.pengguna_id;
+    state.onlinePembeliId = user.pengguna_id;
+    if (!Store.findLokasi(state.posLokasiId)) {
+      const firstStore = Store.getDb().lokasi_gudang.find((l) => l.tipe_lokasi === 'TOKO') || Store.getDb().lokasi_gudang[0];
+      if (firstStore) state.posLokasiId = firstStore.lokasi_id;
+    }
+    showAppShell();
+    checkInitialQrRoute();
+    renderAll();
+    showToast(`Selamat datang, ${user.nama} (${user.nama_peran}).`, 'success');
+  }
+
+  async function init() {
+    const { state, showToast, openCartDrawer, closeCartDrawer, closeModal } = UI;
 
     UI.renderAll = renderAll;
     UI.updateHeaderAndBadges = updateHeaderAndBadges;
 
-    document.getElementById('activeUserSelect').addEventListener('change', (e) => {
-      state.activeUserId = Number(e.target.value);
-      const user = getActiveUser();
-      const role = getActiveRoleName();
-      showToast(`Beralih akun ke ${user.nama} (${role})`, 'info');
-      renderAll();
+    document.getElementById('authTabLogin').addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('authTabRegister').addEventListener('click', () => switchAuthTab('register'));
+
+    document.getElementById('authLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthError('');
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      try {
+        const user = await Store.login({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        });
+        document.getElementById('loginPassword').value = '';
+        await enterAuthenticatedApp(user);
+      } catch (err) {
+        setAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.getElementById('resetDataBtn').addEventListener('click', () => {
-      Store.resetDb();
+    document.getElementById('authRegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthError('');
+      const btn = document.getElementById('regSubmitBtn');
+      btn.disabled = true;
+      try {
+        const user = await Store.register({
+          nama: document.getElementById('regNama').value,
+          email: document.getElementById('regEmail').value,
+          no_hp: document.getElementById('regNoHp').value,
+          password: document.getElementById('regPassword').value
+        });
+        document.getElementById('regPassword').value = '';
+        await enterAuthenticatedApp(user);
+      } catch (err) {
+        setAuthError(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await Store.logout();
+      } catch (_err) {
+        // Tetap kembali ke layar login
+      }
       state.posCart = [];
       state.onlineCart = [];
-      showToast('Database dikembalikan ke data awal 02_data.sql.', 'info');
-      renderAll();
+      state.activeView = 'dashboard';
+      showAuthGate('login');
+      showToast('Anda telah logout.', 'info');
+    });
+
+    document.getElementById('refreshDataBtn').addEventListener('click', async () => {
+      try {
+        await Store.syncFromServer();
+        showToast('Data berhasil dimuat ulang dari MariaDB.', 'info');
+        renderAll();
+      } catch (err) {
+        showToast(err.message, 'error');
+        if (err.status === 401) showAuthGate('login');
+      }
     });
 
     document.getElementById('openQrScanBtn').addEventListener('click', () => {
@@ -239,8 +330,17 @@
       }
     });
 
-    checkInitialQrRoute();
-    renderAll();
+    try {
+      const auth = await Store.checkAuth();
+      if (auth.authenticated && auth.user) {
+        await enterAuthenticatedApp(auth.user);
+      } else {
+        showAuthGate('login');
+      }
+    } catch (err) {
+      showAuthGate('login');
+      setAuthError(err.message);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', init);

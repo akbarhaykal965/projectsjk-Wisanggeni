@@ -50,13 +50,14 @@
   }
 
   function getActiveUser() {
-    return Store.findPengguna(state.activeUserId) || Store.getDb().pengguna[0];
+    return Store.getCurrentUser() || Store.findPengguna(state.activeUserId) || Store.getDb().pengguna[0] || null;
   }
 
   function getActiveRoleName() {
     const user = getActiveUser();
+    if (user && user.nama_peran) return user.nama_peran;
     const peran = user ? Store.findPeran(user.peran_id) : null;
-    return peran ? peran.nama_peran : 'ADMIN';
+    return peran ? peran.nama_peran : 'PEMBELI';
   }
 
   function showToast(message, type = 'success') {

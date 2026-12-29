@@ -200,28 +200,36 @@
 
     if (!isMitraRole) {
       container.querySelectorAll('[data-cair-mitra]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mid = Number(btn.dataset.cairMitra);
-          const count = Store.cairkanSemuaMitra(mid);
-          showToast(`${count} item bagi hasil mitra berhasil dicairkan!`);
-          UI.renderAll();
+        btn.addEventListener('click', async () => {
+          try {
+            const mid = Number(btn.dataset.cairMitra);
+            const res = await Store.cairkanSemuaMitra(mid);
+            showToast(`${res.count} item bagi hasil mitra berhasil dicairkan!`);
+            UI.renderAll();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
         });
       });
 
       container.querySelectorAll('[data-cair-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          Store.cairkanBagiHasil(Number(btn.dataset.cairId));
-          showToast('Dana bagi hasil ditandai SUDAH_CAIR.');
-          UI.renderAll();
+        btn.addEventListener('click', async () => {
+          try {
+            await Store.cairkanBagiHasil(Number(btn.dataset.cairId));
+            showToast('Dana bagi hasil ditandai SUDAH_CAIR.');
+            UI.renderAll();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
         });
       });
 
       const ksForm = document.getElementById('addKonsinyasiForm');
       if (ksForm) {
-        ksForm.addEventListener('submit', (e) => {
+        ksForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           try {
-            const row = Store.addKonsinyasi({
+            const row = await Store.addKonsinyasi({
               mitra_id: document.getElementById('ksMitra').value,
               persen_komisi_toko: document.getElementById('ksKomisi').value
             });

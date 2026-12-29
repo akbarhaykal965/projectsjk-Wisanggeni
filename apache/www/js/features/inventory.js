@@ -243,10 +243,10 @@
 
     const addForm = document.getElementById('addProductForm');
     if (addForm) {
-      addForm.addEventListener('submit', (e) => {
+      addForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          const prod = Store.addProduk({
+          const prod = await Store.addProduk({
             kode_qr: document.getElementById('npQr').value,
             nama_produk: document.getElementById('npNama').value,
             ukuran: document.getElementById('npUkuran').value,
@@ -267,9 +267,9 @@
     }
 
     container.querySelectorAll('[data-discount-id]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         try {
-          const prod = Store.applyDeadStockDiscount(Number(btn.dataset.discountId), 15);
+          const prod = await Store.applyDeadStockDiscount(Number(btn.dataset.discountId), 15);
           showToast(`Diskon 15% diterapkan pada ${prod.nama_produk} -> ${formatRp(prod.harga_jual)}.`);
           UI.renderAll();
         } catch (err) {

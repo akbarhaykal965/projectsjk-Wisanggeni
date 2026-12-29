@@ -378,9 +378,9 @@
 
       const payBtn = document.getElementById('posPayBtn');
       if (payBtn) {
-        payBtn.addEventListener('click', () => {
+        payBtn.addEventListener('click', async () => {
           try {
-            const trx = Store.createTransaksi({
+            const trx = await Store.createTransaksi({
               kanal: 'POS',
               lokasi_id: state.posLokasiId,
               pembeli_id: state.posPembeliId ? Number(state.posPembeliId) : null,
@@ -411,9 +411,9 @@
       btn.addEventListener('click', () => openTransactionDetailModal(Number(btn.dataset.trxDetail)));
     });
     container.querySelectorAll('[data-trx-pay]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         try {
-          const trx = Store.markTransaksiLunas(Number(btn.dataset.trxPay));
+          const trx = await Store.markTransaksiLunas(Number(btn.dataset.trxPay));
           showToast(`Pembayaran ${trx.kode_transaksi} ditandai LUNAS.`);
           UI.renderAll();
         } catch (err) {

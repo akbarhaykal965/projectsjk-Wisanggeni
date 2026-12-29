@@ -1,7 +1,9 @@
 # rahasia: JANGAN pernah di-commit
 .env
+**/.env
 **/secrets/
 *.key
+nagios/objects/dbserver_mysql.cfg
 # file sementara
 *.log
 *.bak

@@ -8,14 +8,17 @@ services:
       MARIADB_DATABASE: ${MARIADB_DATABASE}
       MARIADB_USER: ${MARIADB_USER}
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      NAGIOS_DB_USER: ${NAGIOS_DB_USER:-nagios}
+      NAGIOS_DB_PASSWORD: ${NAGIOS_DB_PASSWORD:-}
     volumes:
       - db_data:/var/lib/mysql
+      - ./init:/docker-entrypoint-initdb.d:ro
     networks:
-      - wisanggeni_jaringan
+      - wisanggeni
 
 volumes:
   db_data:
 
 networks:
-  wisanggeni_jaringan:
+  wisanggeni:
     external: true

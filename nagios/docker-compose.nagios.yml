@@ -1,15 +1,15 @@
 services:
   nagios:
-    image: jasonrivers/nagios:4.5.7
+    build: .
     container_name: nagios_container
     restart: unless-stopped
     ports:
       - "8000:80"
     volumes:
-      - ./objects:/opt/nagios/etc/objects/custom
+      - ./objects:/opt/nagios/etc/monitor:ro
     networks:
-      - wisanggeni_jaringan
+      - wisanggeni
 
 networks:
-  wisanggeni_jaringan:
+  wisanggeni:
     external: true

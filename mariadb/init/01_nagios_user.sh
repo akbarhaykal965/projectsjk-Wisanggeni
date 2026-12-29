@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+if [ -n "${NAGIOS_DB_PASSWORD:-}" ]; then
+  NAGIOS_USER="${NAGIOS_DB_USER:-nagios}"
+  mariadb -uroot -p"${MARIADB_ROOT_PASSWORD}" <<-EOSQL
+    CREATE USER IF NOT EXISTS '${NAGIOS_USER}'@'%' IDENTIFIED BY '${NAGIOS_DB_PASSWORD}';
+    GRANT USAGE, REPLICATION CLIENT ON *.* TO '${NAGIOS_USER}'@'%';
+    FLUSH PRIVILEGES;
+EOSQL
+fi

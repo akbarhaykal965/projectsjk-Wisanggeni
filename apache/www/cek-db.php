@@ -1,19 +1,19 @@
-﻿<?php
-$host = getenv('DB_HOST') ?: 'dbserver';
-$db   = getenv('DB_NAME') ?: 'appdb';
-$user = getenv('DB_USER') ?: 'appuser';
-$pass = getenv('DB_PASSWORD') ?: 'secret123';
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/db.php';
+
 try {
-    $dsn = "mysql:host=$host;dbname=$db;charset=utf8mb4";
-    $pdo = new PDO($dsn, $user, $pass);
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    echo "<h1>Koneksi ke MariaDB BERHASIL</h1>";
-    // Query yang benar
-    $sql = "SELECT NOW() AS db_time";
-    $stmt = $pdo->query($sql);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    echo "<p>Waktu di database: " . htmlspecialchars($row['db_time']) . "</p>";
-} catch (PDOException $e) {
-    echo "<h1>Koneksi ke MariaDB GAGAL</h1>";
-    echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+    $pdo = getDbConnection();
+    $row = $pdo->query('SELECT NOW() AS db_time, DATABASE() AS db_name')->fetch();
+    $produkCount = (int) $pdo->query('SELECT COUNT(*) FROM produk')->fetchColumn();
+
+    echo '<h1>Koneksi ke MariaDB BERHASIL</h1>';
+    echo '<p>Database: ' . htmlspecialchars((string) $row['db_name']) . '</p>';
+    echo '<p>Waktu di database: ' . htmlspecialchars((string) $row['db_time']) . '</p>';
+    echo '<p>Total produk ThriftHub: ' . $produkCount . '</p>';
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo '<h1>Koneksi ke MariaDB GAGAL</h1>';
+    echo '<p>Error: ' . htmlspecialchars($e->getMessage()) . '</p>';
 }

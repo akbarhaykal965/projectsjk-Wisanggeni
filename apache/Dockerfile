@@ -1,10 +1,7 @@
-﻿FROM php:8.5-apache
+﻿FROM php:8.3-apache
 
-# Install ekstensi PHP untuk MySQL/MariaDB
-RUN docker-php-ext-install mysqli pdo pdo_mysql
+# Install ekstensi PHP untuk MariaDB/MySQL dan aktifkan mod_rewrite
+RUN docker-php-ext-install pdo pdo_mysql mysqli \
+    && a2enmod rewrite
 
-# (Opsional) Mengaktifkan mod_rewrite kalau nanti butuh
-RUN a2enmod rewrite
-
-# DocumentRoot bawaan sudah /var/www/html
 WORKDIR /var/www/html

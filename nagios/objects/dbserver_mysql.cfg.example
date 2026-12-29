@@ -1,0 +1,9 @@
+# Salin file ini menjadi dbserver_mysql.cfg lalu isi password user monitoring MySQL.
+# File dbserver_mysql.cfg di-ignore oleh Git agar kredensial tidak masuk repositori.
+
+define service {
+    use                     generic-service
+    host_name               dbserver
+    service_description     MySQL
+    check_command           check_mysql_remote!nagios!<isi_password_nagios>
+}

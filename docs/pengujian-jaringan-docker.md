@@ -2,76 +2,48 @@
 
 ## 1. Tujuan
 
-Dokumentasi ini menjelaskan konfigurasi jaringan Docker serta hasil pengujian koneksi antara Apache, MariaDB, dan Nagios pada proyek ThriftHub.
+Dokumentasi ini menjelaskan konfigurasi jaringan Docker serta hasil pengujian koneksi antara `webserver` (Apache + PHP 8.3 — **ThriftHub**), `dbserver` (MariaDB 12.3), `nagios_container` (Nagios Core 4.5.7), dan `garage` (Object Storage S3) pada proyek SJK kelompok Wisanggeni.
 
 ## 2. Konfigurasi Jaringan Docker
 
-Jaringan Docker yang digunakan oleh container adalah:
+Seluruh file Docker Compose (`apache`, `mariadb`, `nagios`, dan `storage`) menggunakan Docker network eksternal yang seragam:
 
-- Nama network: wisanggeni
-- Driver: bridge
-- Subnet: 172.18.0.0/16
-- Gateway: 172.18.0.1
+- Nama network: `wisanggeni`
+- Driver: `bridge`
 
 Daftar container yang terhubung:
 
-| Container | Layanan | IP Address |
-|---|---|---|
-| dbserver | MariaDB | 172.18.0.2 |
-| webserver | Apache + PHP | 172.18.0.3 |
-| nagios_container | Nagios Core | 172.18.0.4 |
+| Container | Layanan | Port Container | Port Host |
+| --- | --- | ---: | ---: |
+| `dbserver` | MariaDB 12.3 | 3306 | Internal Docker |
+| `webserver` | Apache + PHP 8.3 (ThriftHub) | 80 | 8080 |
+| `nagios_container` | Nagios Core 4.5.7 | 80 | 8000 |
+| `garage` | Garage S3 Backup | 3900 | Internal Docker |
 
-Ketiga container berada pada network yang sama sehingga dapat saling berkomunikasi menggunakan nama container.
+Seluruh container berkomunikasi menggunakan **nama service/container** (`dbserver`, `webserver`, `garage`), bukan IP hardcoded.
 
-## 3. Port Layanan
+## 3. Hasil Pengujian Koneksi & Endpoint
 
-| Layanan | Port Container | Port Host |
-|---|---:|---:|
-| Apache | 80 | 8080 |
-| MariaDB | 3306 | Internal Docker |
-| Nagios | 80 | 8000 |
+### 3.1 Akses Aplikasi Web ThriftHub dari Host
 
-Aplikasi Apache menggunakan hostname dbserver untuk mengakses MariaDB.
+| Endpoint | HTTP Status | Keterangan |
+| --- | ---: | --- |
+| `http://localhost:8080/index.html` | 200 | Halaman utama ThriftHub |
+| `http://localhost:8080/auth.php` | 200 | Login PHP Native (Sesi + CSRF) |
+| `http://localhost:8080/produk_crud.php` | 200 | CRUD produk (baca/tulis DB via PDO) |
+| `http://localhost:8080/api/produk.php` | 200 | REST API JSON produk (`"status": "ok"`, 8 produk) |
+| `http://localhost:8080/cek-db.php` | 200 | `Koneksi ke MariaDB BERHASIL` (`Database: thrifthub`) |
 
-## 4. Hasil Pengujian Koneksi
+### 3.2 Pengujian dari Container Nagios
 
-### 4.1 Pengujian Nagios ke Apache
+- `check_ping -H webserver -w 100.0,20% -c 500.0,60%` → `PING OK`
+- `check_http -H webserver -u /index.html` → `HTTP OK: HTTP/1.1 200 OK`
+- `check_http -H webserver -u /api/produk.php -s ok` → `HTTP OK: HTTP/1.1 200 OK`
+- `check_ping -H dbserver -w 100.0,20% -c 500.0,60%` → `PING OK`
+- `check_tcp -H dbserver -p 3306` → `TCP OK`
+- `check_tcp -H garage -p 3900` → `TCP OK`
 
-Perintah:
-
-`docker exec nagios_container /opt/nagios/libexec/check_http -H webserver -u /readme.html`
-
-Hasil:
-
-`HTTP OK: HTTP/1.1 200 OK`
-
-Kesimpulan: Nagios berhasil mengakses halaman Apache.
-
-### 4.2 Pengujian Nagios ke MariaDB
-
-Perintah:
-
-`docker exec nagios_container /usr/lib/nagios/plugins/check_mysql -H dbserver -u nagios -p [PASSWORD]`
-
-Hasil: MariaDB memberikan informasi uptime, jumlah koneksi, dan query.
-
-Kesimpulan: Nagios berhasil terhubung dan melakukan autentikasi ke MariaDB.
-
-Catatan: Password tidak dicantumkan dalam dokumentasi.
-
-### 4.3 Pengujian Koneksi Apache ke MariaDB
-
-Perintah:
-
-`docker exec nagios_container /opt/nagios/libexec/check_http -H webserver -u /cek-db.php -s BERHASIL`
-
-Hasil:
-
-`HTTP OK: HTTP/1.1 200 OK`
-
-Kesimpulan: Halaman cek-db.php mengembalikan teks BERHASIL sehingga pemeriksaan koneksi database melalui aplikasi web berhasil.
-
-## 5. Validasi Konfigurasi Nagios
+## 4. Validasi Konfigurasi Nagios
 
 Perintah:
 
@@ -79,53 +51,19 @@ Perintah:
 
 Hasil pemeriksaan:
 
-- Checked 15 services.
-- Checked 3 hosts.
-- Checked 26 commands.
+- Checked 14 services.
+- Checked 4 hosts.
+- Checked 25 commands.
 - Total Warnings: 0.
 - Total Errors: 0.
 
-Kesimpulan: Konfigurasi Nagios berhasil melewati pemeriksaan validasi tanpa warning dan error.
+## 5. Penyelesaian Kendala Sebelumnya
 
-## 6. Catatan Kendala dan Evaluasi
-
-### 6.1 Pemeriksaan NRPE
-
-Pada awal pengujian, koneksi NRPE ke dbserver menghasilkan Connection refused karena layanan NRPE belum berjalan.
-
-Perbaikan yang dilakukan:
-- Menginstal paket nagios-nrpe-server dan nagios-plugins pada container dbserver.
-- Menjalankan layanan nagios-nrpe-server.
-- Mengatur allowed_hosts agar menerima koneksi dari Nagios.
-- Memastikan NRPE mendengarkan pada port 5666.
-
-Pengujian dari container Nagios:
-
-`docker exec nagios_container /opt/nagios/libexec/check_nrpe -H dbserver`
-
-Hasil:
-
-`NRPE v4.1.0`
-
-Kesimpulan: Nagios berhasil terhubung ke layanan NRPE pada dbserver.
-
-### 6.2 Perbedaan Nama Network
-
-File Docker Compose Apache, MariaDB, dan Nagios menggunakan nama network wisanggeni_jaringan, sedangkan ketiga container yang sedang berjalan terhubung ke network wisanggeni.
-
-Konfigurasi ini perlu diselaraskan agar deployment menggunakan Docker Compose dapat berjalan sesuai konfigurasi yang dimaksud.
-
-### 6.3 Variabel Environment MariaDB
-
-File .env.example menggunakan variabel MARIADB_ROOT_PASSWORD, MARIADB_DATABASE, MARIADB_USER, dan MARIADB_PASSWORD. Sementara itu, docker-compose.db.yml menggunakan variabel MYSQL_*.
-
-Nama variabel perlu diselaraskan agar konfigurasi environment dapat digunakan secara konsisten.
-
-## 7. Kesimpulan
-
-Berdasarkan pengujian yang telah dilakukan, ketiga container berhasil terhubung ke network Docker yang sama. Pengujian koneksi Nagios ke Apache, Nagios ke MariaDB, serta pemeriksaan koneksi database melalui Apache berhasil dilakukan.
-
-Validasi konfigurasi Nagios juga menunjukkan nol warning dan nol error. Pemeriksaan NRPE juga berhasil setelah layanan NRPE dijalankan pada container MariaDB dan koneksi dari Nagios berhasil diuji.
-
-Dokumentasi ini dibuat sebagai catatan konfigurasi jaringan, hasil pengujian layanan, dan evaluasi kendala pada proyek ThriftHub.
-
+1. **Perbedaan Nama Network (`wisanggeni_jaringan` vs `wisanggeni`):** Seluruh file `docker-compose.*.yml` telah diseragamkan menggunakan network `wisanggeni`.
+2. **Aplikasi Web PABW:** Folder `apache/www/` sebelumnya berisi WordPress standar. Kini telah diganti dengan aplikasi PABW **ThriftHub** (PHP 8.3 + Apache) yang terhubung ke database `thrifthub` di `dbserver`.
+3. **Variabel Environment & Kredensial Hardcoded:**
+   - `apache/docker-compose.web.yml` kini menggunakan `env_file: .env` dengan template `apache/.env.example`.
+   - `mariadb/docker-compose.db.yml` dan `mariadb/.env.example` telah diseragamkan memakai `MARIADB_*` dengan database `thrifthub`.
+   - Fallback password hardcoded (`secret123`) telah dihapus dari `cek-db.php` (dan `wp-config.php` ikut terhapus bersama WordPress).
+   - Kredensial `check_mysql` Nagios dipindahkan ke `nagios/objects/dbserver_mysql.cfg` (di-ignore Git) dengan template `dbserver_mysql.cfg.example`.
+4. **Monitoring `dbserver` (NRPE → Native):** Pengecekan NRPE sebelumnya memerlukan instalasi manual `nagios-nrpe-server` di dalam container `dbserver` sehingga `Connection refused` setelah container dibuat ulang. Kini `dbserver` dipantau dengan `PING`, `check_tcp!3306`, dan `check_mysql`, serta `nagios/docker-compose.nagios.yml` me-mount `./objects` langsung ke `/opt/nagios/etc/monitor:ro`.

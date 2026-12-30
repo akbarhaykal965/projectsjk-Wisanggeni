@@ -6,19 +6,19 @@ Dokumentasi ini menjelaskan konfigurasi jaringan Docker serta hasil pengujian ko
 
 ## 2. Konfigurasi Jaringan Docker
 
-Seluruh file Docker Compose (`apache`, `mariadb`, `nagios`, dan `storage`) menggunakan Docker network eksternal yang seragam:
+Seluruh file Docker Compose (`apache`, `mariadb`, `nagios`, dan `storage`) menggunakan segmentasi 2 Docker network eksternal:
 
-- Nama network: `wisanggeni`
-- Driver: `bridge`
+- **Network Frontend:** `wisanggeni_frontend` (driver: `bridge`) — jaringan layanan antarmuka HTTP yang diakses dari host.
+- **Network Backend:** `wisanggeni_backend` (driver: `bridge`) — jaringan internal layanan database (`dbserver`) dan object storage (`garage`) agar terisolasi dari akses frontend langsung.
 
 Daftar container yang terhubung:
 
-| Container | Layanan | Port Container | Port Host |
-| --- | --- | ---: | ---: |
-| `dbserver` | MariaDB 12.3 | 3306 | Internal Docker |
-| `webserver` | Apache + PHP 8.3 (ThriftHub) | 80 | 8080 |
-| `nagios_container` | Nagios Core 4.5.7 | 80 | 8000 |
-| `garage` | Garage S3 Backup | 3900 | Internal Docker |
+| Container | Layanan | Port Container | Port Host | Network |
+| --- | --- | ---: | ---: | --- |
+| `dbserver` | MariaDB 12.3 | 3306 | Internal Docker | `wisanggeni_backend` |
+| `webserver` | Apache + PHP 8.3 (ThriftHub) | 80 | 8080 | `wisanggeni_frontend`, `wisanggeni_backend` |
+| `nagios_container` | Nagios Core 4.5.7 | 80 | 8000 | `wisanggeni_frontend`, `wisanggeni_backend` |
+| `garage` | Garage S3 Backup | 3900 | Internal Docker | `wisanggeni_backend` |
 
 Seluruh container berkomunikasi menggunakan **nama service/container** (`dbserver`, `webserver`, `garage`), bukan IP hardcoded.
 

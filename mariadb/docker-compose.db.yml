@@ -14,11 +14,11 @@ services:
       - db_data:/var/lib/mysql
       - ./init:/docker-entrypoint-initdb.d:ro
     networks:
-      - wisanggeni
+      - wisanggeni_backend
 
 volumes:
   db_data:
 
 networks:
-  wisanggeni:
+  wisanggeni_backend:
     external: true

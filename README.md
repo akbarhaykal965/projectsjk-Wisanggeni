@@ -2,7 +2,7 @@
 
 Topologi: `dbserver` (MariaDB 12.3), `webserver` (Apache + PHP 8.3 — aplikasi PABW **ThriftHub**), `nagios_container` (Nagios Core 4.5.7), dan `garage` (Object Storage untuk backup S3).
 
-Seluruh container berkomunikasi pada Docker network **`wisanggeni`** menggunakan nama service/container (`dbserver`, `webserver`, `garage`), tanpa IP hardcoded.
+Seluruh container dikelompokkan dalam **segmentasi 2 Docker network** (`wisanggeni_frontend` untuk layanan akses HTTP dan `wisanggeni_backend` untuk layanan internal database & object storage) menggunakan nama service/container (`dbserver`, `webserver`, `garage`), tanpa IP hardcoded.
 
 ## Anggota Kelompok
 
@@ -15,19 +15,20 @@ Seluruh container berkomunikasi pada Docker network **`wisanggeni`** menggunakan
 
 ## Arsitektur & Port
 
-| Container          | Layanan                         | Port Container | Port Host      | Network      |
-| ------------------ | ------------------------------- | -------------: | -------------: | ------------ |
-| `webserver`        | Apache + PHP 8.3 (ThriftHub)    | 80             | 8080           | `wisanggeni` |
-| `dbserver`         | MariaDB 12.3                    | 3306           | Internal only  | `wisanggeni` |
-| `nagios_container` | Nagios Core 4.5.7               | 80             | 8000           | `wisanggeni` |
-| `garage`           | Garage S3 Backup (opsional)     | 3900           | Internal only  | `wisanggeni` |
+| Container          | Layanan                         | Port Container | Port Host      | Network                                      |
+| ------------------ | ------------------------------- | -------------: | -------------: | -------------------------------------------- |
+| `webserver`        | Apache + PHP 8.3 (ThriftHub)    | 80             | 8080           | `wisanggeni_frontend`, `wisanggeni_backend`  |
+| `dbserver`         | MariaDB 12.3                    | 3306           | Internal only  | `wisanggeni_backend`                         |
+| `nagios_container` | Nagios Core 4.5.7               | 80             | 8000           | `wisanggeni_frontend`, `wisanggeni_backend`  |
+| `garage`           | Garage S3 Backup (opsional)     | 3900           | Internal only  | `wisanggeni_backend`                         |
 
 ## Cara Menjalankan
 
-1. **Buat jaringan Docker:**
+1. **Buat jaringan Docker (frontend & backend):**
 
    ```bash
-   docker network create wisanggeni
+   docker network create wisanggeni_frontend
+   docker network create wisanggeni_backend
    ```
 
 2. **Siapkan file environment (jangan commit file `.env`):**

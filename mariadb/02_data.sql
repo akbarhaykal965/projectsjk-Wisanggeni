@@ -12,16 +12,16 @@ INSERT INTO peran (peran_id, nama_peran) VALUES
  (4, 'MITRA_KONSINYASI'),
  (5, 'PEMBELI');
 
--- 2. pengguna (8 baris - kolom no_hp memiliki nilai NULL pada pengguna 3 dan 7)
+-- 2. pengguna (8 baris - password default: thrifthub123)
 INSERT INTO pengguna (pengguna_id, nama, email, password_hash, no_hp, peran_id) VALUES
- (1, 'Raka Pratama', 'raka.admin@thrifthub.id', '$2y$10$hashadmin01', '081211110001', 1),
- (2, 'Nadia Putri', 'nadia.kasir@thrifthub.id', '$2y$10$hashkasir02', '081211110002', 2),
- (3, 'Dimas Saputra', 'dimas.gudang@thrifthub.id', '$2y$10$hashgudang03', NULL, 3),
- (4, 'Alya Maharani', 'alya.mitra@thrifthub.id', '$2y$10$hashmitra04', '081211110004', 4),
- (5, 'Bagas Wijaya', 'bagas.mitra@thrifthub.id', '$2y$10$hashmitra05', '081211110005', 4),
- (6, 'Citra Lestari', 'citra.buyer@gmail.com', '$2y$10$hashbuyer06', '081211110006', 5),
- (7, 'Fajar Nugroho', 'fajar.buyer@gmail.com', '$2y$10$hashbuyer07', NULL, 5),
- (8, 'Gita Permata', 'gita.buyer@gmail.com', '$2y$10$hashbuyer08', '081211110008', 5);
+ (1, 'Zein', 'zein@thrifthub.id', '$2y$10$zEBRs8O4ax2e0hL3cwWGAeFUqEufinvnwxRM1xU//WZMEfgl1xPpa', '081211110001', 1),
+ (2, 'Pascal', 'pascal@thrifthub.id', '$2y$10$fyNblFN7vs083ws1ne6mNOawK2Dhqwq55Cj0dGt4cXY0K0RncIzda', '081211110002', 1),
+ (3, 'Haikal', 'haikal@thrifthub.id', '$2y$10$7WqZb6YiN/IQxR98m2TXou1cthnmyj6oaYcTFGX5dXtswjbqb/peK', '081211110003', 1),
+ (4, 'Sulthan', 'sulthan@thrifthub.id', '$2y$10$DwkmBk2qgZI99B29cW4PdeFIKMprsarTSU7MacaBU/JcrnU5XituS', '081211110004', 1),
+ (5, 'Vebyan', 'vebyan@thrifthub.id', '$2y$10$Ko1OkuvbvEiebthyZUb1leD29BuAhp5Ao3yvv9JqA0EBqGgx2HFu6', '081211110005', 2),
+ (6, 'Meswa', 'meswa@thrifthub.id', '$2y$10$ZvlNLJGN7ZCEvT1JiyHpH.ULWzY3moDVEy0WVxXBGqc/mkyftC0Ku', NULL, 3),
+ (7, 'Ludra', 'ludra@thrifthub.id', '$2y$10$tfbtFjteG9sseYJp0kq5EukZZ7u3RDwd1k5g4ngJI54y.ybuZOBrm', '081211110007', 4),
+ (8, 'Ricko', 'ricko@thrifthub.id', '$2y$10$5THKxW9eTadSb6PjmH2ZKupVYF2tB/vtH7pvA6P1tfpGyqYHtLma.', NULL, 4);
 
 -- 3. kategori_produk (5 baris)
 INSERT INTO kategori_produk (kategori_id, nama_kategori) VALUES
@@ -41,11 +41,11 @@ INSERT INTO lokasi_gudang (lokasi_id, nama_lokasi, alamat, tipe_lokasi) VALUES
 
 -- 5. konsinyasi (5 baris)
 INSERT INTO konsinyasi (konsinyasi_id, mitra_id, tanggal_titip, persen_komisi_toko, status_konsinyasi) VALUES
- (1, 4, '2026-10-01', 20.00, 'AKTIF'),
- (2, 5, '2026-10-05', 25.00, 'AKTIF'),
- (3, 4, '2026-10-12', 20.00, 'AKTIF'),
- (4, 5, '2026-10-20', 15.00, 'AKTIF'),
- (5, 4, '2026-11-01', 20.00, 'SELESAI');
+ (1, 7, '2026-10-01', 20.00, 'AKTIF'),
+ (2, 8, '2026-10-05', 25.00, 'AKTIF'),
+ (3, 7, '2026-10-12', 20.00, 'AKTIF'),
+ (4, 8, '2026-10-20', 15.00, 'AKTIF'),
+ (5, 7, '2026-11-01', 20.00, 'SELESAI');
 
 -- 6. produk (8 baris - konsinyasi_id NULL untuk stok milik toko; produk 7 & 8 belum pernah terjual)
 INSERT INTO produk (produk_id, kode_qr, nama_produk, ukuran, kondisi, harga_jual, status_produk, kategori_id, konsinyasi_id) VALUES
@@ -73,21 +73,21 @@ INSERT INTO stok_produk (produk_id, lokasi_id, jumlah_stok) VALUES
 
 -- 8. mutasi_stok (6 baris - lokasi_asal_id NULL berarti penerimaan barang masuk awal)
 INSERT INTO mutasi_stok (mutasi_id, produk_id, lokasi_asal_id, lokasi_tujuan_id, petugas_id, jumlah, tanggal_mutasi) VALUES
- (1, 1, NULL, 1, 3, 1, '2026-10-01 09:00:00'),
- (2, 1, 1, 3, 3, 1, '2026-10-02 10:30:00'),
- (3, 2, NULL, 1, 3, 3, '2026-10-03 11:00:00'),
- (4, 2, 1, 3, 3, 1, '2026-10-04 14:15:00'),
- (5, 3, NULL, 4, 3, 1, '2026-10-06 09:45:00'),
- (6, 5, 1, 3, 3, 1, '2026-10-10 16:00:00');
+ (1, 1, NULL, 1, 6, 1, '2026-10-01 09:00:00'),
+ (2, 1, 1, 3, 6, 1, '2026-10-02 10:30:00'),
+ (3, 2, NULL, 1, 6, 3, '2026-10-03 11:00:00'),
+ (4, 2, 1, 3, 6, 1, '2026-10-04 14:15:00'),
+ (5, 3, NULL, 4, 6, 1, '2026-10-06 09:45:00'),
+ (6, 5, 1, 3, 6, 1, '2026-10-10 16:00:00');
 
--- 9. transaksi (6 baris - pembeli_id NULL untuk walk-in POS; kasir_id NULL untuk checkout ONLINE)
+-- 9. transaksi (6 baris - pembeli_id NULL untuk walk-in POS / tamu; kasir_id NULL untuk checkout ONLINE)
 INSERT INTO transaksi (transaksi_id, kode_transaksi, tanggal_transaksi, kanal, pembeli_id, kasir_id, lokasi_id, total_harga, status_pembayaran) VALUES
- (1, 'TRX-20261005-001', '2026-10-05 13:20:00', 'POS', NULL, 2, 3, 370000.00, 'LUNAS'),
- (2, 'TRX-20261008-002', '2026-10-08 19:45:00', 'ONLINE', 6, NULL, 4, 185000.00, 'LUNAS'),
- (3, 'TRX-20261012-003', '2026-10-12 15:10:00', 'POS', 7, 2, 3, 485000.00, 'LUNAS'),
- (4, 'TRX-20261015-004', '2026-10-15 20:05:00', 'ONLINE', 8, NULL, 3, 110000.00, 'LUNAS'),
- (5, 'TRX-20261020-005', '2026-10-20 11:30:00', 'POS', 6, 2, 4, 230000.00, 'LUNAS'),
- (6, 'TRX-20261102-006', '2026-11-02 17:50:00', 'ONLINE', 7, NULL, 3, 210000.00, 'PENDING');
+ (1, 'TRX-20261005-001', '2026-10-05 13:20:00', 'POS', NULL, 5, 3, 370000.00, 'LUNAS'),
+ (2, 'TRX-20261008-002', '2026-10-08 19:45:00', 'ONLINE', NULL, NULL, 4, 185000.00, 'LUNAS'),
+ (3, 'TRX-20261012-003', '2026-10-12 15:10:00', 'POS', NULL, 5, 3, 485000.00, 'LUNAS'),
+ (4, 'TRX-20261015-004', '2026-10-15 20:05:00', 'ONLINE', NULL, NULL, 3, 110000.00, 'LUNAS'),
+ (5, 'TRX-20261020-005', '2026-10-20 11:30:00', 'POS', NULL, 5, 4, 230000.00, 'LUNAS'),
+ (6, 'TRX-20261102-006', '2026-11-02 17:50:00', 'ONLINE', NULL, NULL, 3, 210000.00, 'PENDING');
 
 -- 10. detail_transaksi (jembatan M:N - 9 baris >= 8 baris)
 INSERT INTO detail_transaksi (transaksi_id, produk_id, jumlah, harga_satuan, subtotal) VALUES

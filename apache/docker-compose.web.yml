@@ -10,8 +10,11 @@
     env_file:
       - .env
     networks:
-      - wisanggeni
+      - wisanggeni_frontend
+      - wisanggeni_backend
 
 networks:
-  wisanggeni:
+  wisanggeni_frontend:
+    external: true
+  wisanggeni_backend:
     external: true

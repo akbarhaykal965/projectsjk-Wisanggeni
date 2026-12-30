@@ -8,8 +8,11 @@ services:
     volumes:
       - ./objects:/opt/nagios/etc/monitor:ro
     networks:
-      - wisanggeni
+      - wisanggeni_frontend
+      - wisanggeni_backend
 
 networks:
-  wisanggeni:
+  wisanggeni_frontend:
+    external: true
+  wisanggeni_backend:
     external: true

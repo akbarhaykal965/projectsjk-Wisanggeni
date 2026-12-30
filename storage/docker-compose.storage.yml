@@ -8,12 +8,12 @@ services:
       - garage_meta:/var/lib/garage/meta
       - garage_data:/var/lib/garage/data
     networks:
-      - wisanggeni
+      - wisanggeni_backend
 
 volumes:
   garage_meta:
   garage_data:
 
 networks:
-  wisanggeni:
+  wisanggeni_backend:
     external: true

@@ -58,7 +58,7 @@ Hasil pemeriksaan:
 
 ## 5. Penyelesaian Kendala Sebelumnya
 
-1. **Perbedaan Nama Network (`wisanggeni_jaringan` vs `wisanggeni`):** Seluruh file `docker-compose.*.yml` telah diseragamkan menggunakan network `wisanggeni`.
+1. **Perbedaan Nama Network & Segmentasi Jaringan:** Sebelumnya konfigurasi sempat berbeda antara `wisanggeni_jaringan` dan `wisanggeni`. Kini seluruh file `docker-compose.*.yml` telah diseragamkan menggunakan segmentasi 2 network (`wisanggeni_frontend` untuk akses layanan HTTP dan `wisanggeni_backend` untuk komunikasi internal database & object storage).
 2. **Aplikasi Web PABW:** Folder `apache/www/` sebelumnya berisi WordPress standar. Kini telah diganti dengan aplikasi PABW **ThriftHub** (PHP 8.3 + Apache) yang terhubung ke database `thrifthub` di `dbserver`.
 3. **Variabel Environment & Kredensial Hardcoded:**
    - `apache/docker-compose.web.yml` kini menggunakan `env_file: .env` dengan template `apache/.env.example`.

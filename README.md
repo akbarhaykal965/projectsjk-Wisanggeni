@@ -61,8 +61,8 @@ Seluruh container dikelompokkan dalam **segmentasi 2 Docker network** (`wisangge
      ```
      Pada inisialisasi pertama volume kosong, skrip `mariadb/init/01_nagios_user.sh` akan otomatis membuat user monitoring Nagios (`NAGIOS_DB_USER`) dengan hak akses minimal (`USAGE, REPLICATION CLIENT`).
 
-   - **Import skema & data ThriftHub (jika database `thrifthub` masih kosong):**
-     File `.sql` di-ignore oleh Git agar dump backup tidak ikut ter-commit. Ambil `01_skema_thrifthub.sql` dan `02_data.sql` dari repositori PABW (`pabw-kelompok-7-Wisanggeni`), lalu jalankan:
+   - **Import skema & data awal ThriftHub (jika database `thrifthub` masih kosong):**
+     Gunakan file `01_skema_thrifthub.sql` dan `02_data.sql` yang sudah tersedia di dalam folder `mariadb/` (file backup `.sql` baru lainnya di-ignore oleh Git agar dump database tidak ikut ter-commit):
      ```bash
      docker exec -i dbserver mariadb -uroot -p < 01_skema_thrifthub.sql
      docker exec -i dbserver mariadb -uroot -p < 02_data.sql
